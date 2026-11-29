@@ -170,8 +170,8 @@ async function registerUser(e) {
 
     } else {
 
-        window.location.href =
-            "payment.html";
+        // Redirection directe vers le tableau de bord
+window.location.href = "dashboard.html";
 
     }
 
@@ -214,50 +214,8 @@ async function loginUser(e) {
 
     const user = data.user;
 
-    // Vérifie s'il existe une commande payée
-    const { data: orders, error: orderError } = await sb
-    .from("orders")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("status", "paid")
-    .limit(1);
-
-const order = orders?.length ? orders[0] : null;
-
-    if (orderError) {
-        console.error(orderError);
-    }
-
-    if (order) {
-
-        // Paiement effectué
-        window.location.href = "dashboard.html";
-
-    } else {
-
-        // Paiement non effectué
-        const params =
-    new URLSearchParams(
-        window.location.search
-    );
-
-const product =
-    params.get("product");
-
-if (product) {
-
-    window.location.href =
-        "payment.html?product=" +
-        encodeURIComponent(product);
-
-} else {
-
-    window.location.href =
-        "payment.html";
-
-}
-
-    }
+    // Tous les membres accèdent directement au tableau de bord
+window.location.href = "dashboard.html";
 
 }
 
