@@ -2,7 +2,7 @@
 /*
 ==========================================================
 PROF IA MEDIA PARTNERS
-payment.js - Paiement Jèko
+payment.js - Paiement JEKO sécurisé
 ==========================================================
 */
 
@@ -10,12 +10,22 @@ const client = window.sb;
 const API_URL = window.SUPABASE_URL;
 
 let currentUser = null;
-let currentProfile = null;
 let currentProduct = null;
+
+const ALLOWED_PAYMENT_METHODS = [
+    "wave",
+    "orange",
+    "mtn",
+    "moov"
+];
 
 function fail(message) {
     throw new Error(message);
 }
+
+// ======================================================
+// 1. CHARGER L'UTILISATEUR
+// ======================================================
 
 async function loadUser() {
     const {
@@ -31,24 +41,17 @@ async function loadUser() {
     return user;
 }
 
-async function loadProfile(userId) {
-    const { data, error } = await client
-        .from("profiles")
-        .select("*")
-        .eq("id", userId)
-        .single();
-
-    if (error || !data) {
-        console.error("Erreur profil :", error);
-        fail("Impossible de charger votre profil.");
-    }
-
-    currentProfile = data;
-    return data;
-}
+// ======================================================
+// 2. CHARGER LE PRODUIT POUR AFFICHAGE
+// Le prix affiché n'est jamais utilisé pour créer
+// la commande. Le serveur relit le prix dans Supabase.
+// ======================================================
 
 async function loadProduct() {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
     const productCode = params.get("product");
 
     if (!productCode) {
@@ -57,7 +60,9 @@ async function loadProduct() {
 
     const { data, error } = await client
         .from("products")
-        .select("*")
+        .select(
+            "product_code, product_name, price, currency, status"
+        )
         .eq("product_code", productCode)
         .eq("status", true)
         .maybeSingle();
@@ -67,105 +72,204 @@ async function loadProduct() {
         fail("Produit introuvable ou inactif.");
     }
 
+    if (
+        String(data.currency || "XOF").toUpperCase() !== "XOF"
+    ) {
+        fail("Ce produit ne peut pas être payé en XOF.");
+    }
+
     currentProduct = data;
 
-    document.getElementById("productName").textContent =
-        data.product_name;
+    const nameElement =
+        document.getElementById("productName");
 
-    document.getElementById("productPrice").textContent =
-        Number(data.price).toLocaleString("fr-FR") +
-        " " + (data.currency || "XOF");
+    const priceElement =
+        document.getElementById("productPrice");
 
-    return data;
-}
+    if (nameElement) {
+        nameElement.textContent = data.product_name;
+    }
 
-function generateReference() {
-    const date = new Date();
-    const stamp =
-        date.getFullYear().toString() +
-        String(date.getMonth() + 1).padStart(2, "0") +
-        String(date.getDate()).padStart(2, "0");
-
-    const random = crypto.randomUUID()
-        .replaceAll("-", "")
-        .substring(0, 12)
-        .toUpperCase();
-
-    return `PIM-ORD-${stamp}-${random}`;
-}
-
-async function createOrder() {
-    const affiliateId =
-        currentProfile.referred_by &&
-        currentProfile.referred_by !== currentUser.id
-            ? currentProfile.referred_by
-            : null;
-
-    const order = {
-        user_id: currentUser.id,
-        order_reference: generateReference(),
-        product_id: currentProduct.product_code,
-        product_name: currentProduct.product_name,
-        amount: currentProduct.price,
-        currency: currentProduct.currency || "XOF",
-        payment_provider: "jeko",
-        status: "pending",
-        customer_email: currentUser.email,
-        affiliate_id: affiliateId
-    };
-
-    const { data, error } = await client
-        .from("orders")
-        .insert(order)
-        .select()
-        .single();
-
-    if (error || !data) {
-        console.error("Erreur création commande :", error);
-        fail("Impossible de créer la commande.");
+    if (priceElement) {
+        priceElement.textContent =
+            Number(data.price).toLocaleString("fr-FR") +
+            " " +
+            (data.currency || "XOF");
     }
 
     return data;
 }
 
+// ======================================================
+// 3. APPELER LA FONCTION SERVEUR DE CRÉATION
+// ======================================================
+
+async function createOrder(paymentMethod, session) {
+    const response = await fetch(
+        `${API_URL}/functions/v1/create-jeko-order`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${session.access_token}`,
+                "apikey": window.SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({
+                productCode: currentProduct.product_code,
+                paymentMethod
+            })
+        }
+    );
+
+    const responseText = await response.text();
+
+    let result = {};
+
+    try {
+        result = responseText
+            ? JSON.parse(responseText)
+            : {};
+    } catch {
+        console.error(
+            "Réponse création commande non JSON :",
+            responseText
+        );
+
+        fail("Réponse invalide du serveur de commande.");
+    }
+
+    if (!response.ok || !result.success || !result.order?.id) {
+        console.error(
+            "Erreur création commande :",
+            response.status,
+            result
+        );
+
+        fail(
+            result.message ||
+            "Impossible de créer votre commande."
+        );
+    }
+
+    return result.order;
+}
+
+// ======================================================
+// 4. INITIALISER LE PAIEMENT JEKO
+// ======================================================
+
+async function initializeJekoPayment(
+    orderId,
+    paymentMethod,
+    session
+) {
+    const response = await fetch(
+        `${API_URL}/functions/v1/create-jeko-payment`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${session.access_token}`,
+                "apikey": window.SUPABASE_ANON_KEY
+            },
+            body: JSON.stringify({
+                orderId,
+                paymentMethod
+            })
+        }
+    );
+
+    const responseText = await response.text();
+
+    let result = {};
+
+    try {
+        result = responseText
+            ? JSON.parse(responseText)
+            : {};
+    } catch {
+        console.error(
+            "Réponse initialisation JEKO non JSON :",
+            responseText
+        );
+
+        fail("Réponse invalide du serveur de paiement.");
+    }
+
+    if (!response.ok || !result.success) {
+        console.error(
+            "Erreur initialisation JEKO :",
+            response.status,
+            result
+        );
+
+        fail(
+            result.message ||
+            "JEKO n'a pas pu initialiser le paiement."
+        );
+    }
+
+    const redirectUrl =
+        result.redirectUrl ||
+        result.redirect_url ||
+        result.data?.redirectUrl ||
+        result.data?.redirect_url;
+
+    if (
+        typeof redirectUrl !== "string" ||
+        !redirectUrl.startsWith("https://")
+    ) {
+        console.error("Lien JEKO invalide :", result);
+        fail("Lien de paiement JEKO introuvable.");
+    }
+
+    return redirectUrl;
+}
+
+// ======================================================
+// 5. PROCESSUS COMPLET DE PAIEMENT
+// ======================================================
+
 async function preparePayment() {
-    const button = document.getElementById("payButton");
-    const methodSelect = document.getElementById("paymentMethod");
+    const button =
+        document.getElementById("payButton");
+
+    const methodSelect =
+        document.getElementById("paymentMethod");
 
     if (!button || !methodSelect) {
-        alert("Éléments de paiement introuvables sur cette page.");
+        alert(
+            "Éléments de paiement introuvables sur cette page."
+        );
         return;
     }
 
-    const paymentMethod = methodSelect.value.trim().toLowerCase();
+    const paymentMethod =
+        methodSelect.value.trim().toLowerCase();
 
-    const allowedMethods = [
-        "wave",
-        "orange",
-        "mtn",
-        "moov",
-        "djamo"
-    ];
+    if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
+        alert(
+            "Veuillez sélectionner Wave, Orange Money, MTN Money ou Moov Money."
+        );
 
-    if (!allowedMethods.includes(paymentMethod)) {
-        alert("Veuillez sélectionner un moyen de paiement valide.");
         methodSelect.focus();
         return;
     }
 
     try {
         button.disabled = true;
-        button.textContent = "Initialisation du paiement...";
+        button.textContent = "Préparation de la commande...";
 
-        if (!client || !API_URL || !window.SUPABASE_ANON_KEY) {
+        if (
+            !client ||
+            !API_URL ||
+            !window.SUPABASE_ANON_KEY
+        ) {
             fail("Configuration Supabase introuvable.");
         }
 
+        // Vérifier la session.
         await loadUser();
-        await loadProfile(currentUser.id);
-        await loadProduct();
-
-        const order = await createOrder();
 
         const {
             data: { session },
@@ -173,58 +277,34 @@ async function preparePayment() {
         } = await client.auth.getSession();
 
         if (sessionError || !session) {
-            fail("Session utilisateur introuvable. Veuillez vous reconnecter.");
-        }
-
-        const response = await fetch(
-            `${API_URL}/functions/v1/create-jeko-payment`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${session.access_token}`,
-                    "apikey": window.SUPABASE_ANON_KEY
-                },
-                body: JSON.stringify({
-                    orderId: order.id,
-                    paymentMethod
-                })
-            }
-        );
-
-        const responseText = await response.text();
-        let result = {};
-
-        try {
-            result = responseText ? JSON.parse(responseText) : {};
-        } catch {
-            console.error("Réponse serveur non JSON :", responseText);
-            fail("Réponse invalide du serveur de paiement.");
-        }
-
-        if (!response.ok || !result.success) {
-            console.error("Erreur Jèko :", response.status, result);
             fail(
-                result.message ||
-                `Jèko n'a pas pu créer le paiement (HTTP ${response.status}).`
+                "Session utilisateur introuvable. Veuillez vous reconnecter."
             );
         }
 
-        const redirectUrl =
-            result.redirectUrl ||
-            result.redirect_url ||
-            result.data?.redirectUrl ||
-            result.data?.redirect_url;
+        // Charger le produit pour l'affichage.
+        await loadProduct();
 
-        if (
-            typeof redirectUrl !== "string" ||
-            !redirectUrl.startsWith("https://")
-        ) {
-            console.error("Lien Jèko invalide :", result);
-            fail("Lien de paiement Jèko introuvable.");
-        }
+        // Créer la commande côté serveur.
+        button.textContent = "Création de la commande...";
 
-        // Redirection unique vers la page hébergée Jèko.
+        const order = await createOrder(
+            paymentMethod,
+            session
+        );
+
+        // Initialiser le paiement JEKO.
+        button.textContent = "Initialisation du paiement JEKO...";
+
+        const redirectUrl = await initializeJekoPayment(
+            order.id,
+            paymentMethod,
+            session
+        );
+
+        // Redirection vers JEKO.
+        button.textContent = "Redirection vers JEKO...";
+
         window.location.assign(redirectUrl);
 
     } catch (error) {
@@ -241,13 +321,18 @@ async function preparePayment() {
     }
 }
 
+// ======================================================
+// 6. INITIALISATION DE LA PAGE
+// ======================================================
+
 window.addEventListener("DOMContentLoaded", () => {
-    const button = document.getElementById("payButton");
+    const button =
+        document.getElementById("payButton");
 
     if (!button) {
         console.error("Bouton payButton introuvable.");
         return;
     }
 
-    console.log("payment.js Jèko chargé.");
+    console.log("payment.js JEKO sécurisé chargé.");
 });

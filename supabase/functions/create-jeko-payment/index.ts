@@ -76,12 +76,11 @@ Deno.serve(async (req: Request) => {
       .toLowerCase();
 
     const allowedMethods = [
-      "wave",
-      "orange",
-      "mtn",
-      "moov",
-      "djamo",
-    ];
+  "wave",
+  "orange",
+  "mtn",
+  "moov",
+];
 
     if (
       typeof orderId !== "string" ||
@@ -113,6 +112,15 @@ Deno.serve(async (req: Request) => {
     if (!Number.isFinite(amount) || amount <= 0) {
       return json({ success: false, message: "Montant invalide." }, 400);
     }
+
+    if (
+  String(order.currency || "").toUpperCase() !== "XOF"
+) {
+  return json({
+    success: false,
+    message: "Seuls les paiements en XOF sont autorisés.",
+  }, 400);
+}
 
     // Référence stable et unique pour cette commande.
     const reference = `PIM-${order.id.replaceAll("-", "")}`;
