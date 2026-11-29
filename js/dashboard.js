@@ -52,13 +52,9 @@ if (accessError) {
     return;
 }
 
-// Aucun produit accessible
+// Aucun produit accessible : l'utilisateur reste sur le dashboard
 if (!accesses || accesses.length === 0) {
-
-    window.location.href =
-        "payment.html?product=formation_complete";
-
-    return;
+    console.log("Aucune formation achetée pour le moment.");
 }
 
 console.log(
@@ -70,47 +66,44 @@ console.log(
 // CHARGEMENT DES PRODUITS ACCESSIBLES
 // ==========================================
 
-const productCodes = accesses.map(
+const productCodes = (accesses || []).map(
     access => access.product_id
 );
 
-const {
-    data: accessibleProducts,
-    error: productsError
-} = await sb
-    .from("products")
-    .select(`
-        id,
-        product_name,
-        product_code,
-        description,
-        price,
-        currency,
-        commission_rate,
-        systeme_course_url,
-        status
-    `)
-    .in(
-        "product_code",
-        productCodes
-    )
-    .eq(
-        "status",
-        true
-    );
+let accessibleProducts = [];
 
-if (productsError) {
+if (productCodes.length > 0) {
 
-    console.error(
-        "Erreur chargement produits :",
-        productsError
-    );
+    const {
+        data,
+        error: productsError
+    } = await sb
+        .from("products")
+        .select(`
+            id,
+            product_name,
+            product_code,
+            description,
+            price,
+            currency,
+            commission_rate,
+            systeme_course_url,
+            status
+        `)
+        .in("product_code", productCodes)
+        .eq("status", true);
 
-    alert(
-        "Impossible de charger vos produits."
-    );
+    if (productsError) {
+        console.error(
+            "Erreur chargement produits :",
+            productsError
+        );
 
-    return;
+        alert("Impossible de charger vos produits.");
+        return;
+    }
+
+    accessibleProducts = data || [];
 }
 
 console.log(
