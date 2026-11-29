@@ -155,25 +155,8 @@ async function registerUser(e) {
 
     }
 
-       // Conserver le produit sélectionné pendant l'inscription
-    const params = new URLSearchParams(
-        window.location.search
-    );
-
-    const product = params.get("product");
-
-    if (product) {
-
-        window.location.href =
-            "payment.html?product=" +
-            encodeURIComponent(product);
-
-    } else {
-
-        // Redirection directe vers le tableau de bord
+       // Redirection directe vers le tableau de bord après inscription
 window.location.href = "dashboard.html";
-
-    }
 
 }
 
@@ -214,7 +197,7 @@ async function loginUser(e) {
 
     const user = data.user;
 
-    // Tous les membres accèdent directement au tableau de bord
+   // Tous les membres accèdent directement au tableau de bord
 window.location.href = "dashboard.html";
 
 }
