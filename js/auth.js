@@ -1,3 +1,4 @@
+
 /*
 ==========================================
 PROF IA MEDIA PARTNERS
@@ -6,16 +7,20 @@ Fichier : auth.js
 Rôle : Authentification
 ==========================================
 */
+
 // ==========================================
-// CODE D'AFFILIATION
+// INITIALISATION
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
     initRegister();
     initLogin();
+    initForgotPassword();
+    initResetPassword();
 
 });
+
 
 // ==========================================
 // INSCRIPTION
@@ -31,14 +36,15 @@ function initRegister() {
 
 }
 
+
 async function registerUser(e) {
 
     e.preventDefault();
 
     // Récupérer le code de parrainage au moment de l'inscription
-const referralCode = localStorage.getItem("affiliate_ref");
+    const referralCode = localStorage.getItem("affiliate_ref");
 
-console.log("Code de parrainage utilisé :", referralCode);
+    console.log("Code de parrainage utilisé :", referralCode);
 
     const fullname = document.getElementById("fullname").value.trim();
     const email = document.getElementById("email").value.trim().toLowerCase();
@@ -62,9 +68,9 @@ console.log("Code de parrainage utilisé :", referralCode);
         .toUpperCase();
 
     const affiliateLink =
-    APP_URL +
-    "/?ref=" +
-    affiliateCode;
+        APP_URL +
+        "/?ref=" +
+        affiliateCode;
 
     // Création Auth
     const { data, error } = await sb.auth.signUp({
@@ -102,8 +108,7 @@ console.log("Code de parrainage utilisé :", referralCode);
 
     }
 
- 
-   
+
     // ==========================================
     // IDENTIFICATION DU PARRAIN
     // ==========================================
@@ -118,18 +123,29 @@ console.log("Code de parrainage utilisé :", referralCode);
             });
 
         if (sponsorError) {
+
             console.error("Erreur recherche parrain :", sponsorError);
+
             alert("Impossible de vérifier le code de parrainage.");
+
             return;
+
         }
 
         if (sponsorId) {
+
             referredBy = sponsorId;
+
             console.log("Parrain identifié :", referredBy);
+
         } else {
+
             console.warn("Code affilié introuvable :", referralCode);
+
         }
+
     }
+
 
     // ==========================================
     // CRÉATION DU PROFIL
@@ -138,6 +154,7 @@ console.log("Code de parrainage utilisé :", referralCode);
     const { error: profileError } = await sb
         .from("profiles")
         .insert({
+
             id: user.id,
             fullname,
             email,
@@ -149,16 +166,24 @@ console.log("Code de parrainage utilisé :", referralCode);
             role: "affiliate",
             referred_by: referredBy,
             pending_referral_code: null
+
         });
 
     if (profileError) {
+
         console.error("Erreur création profil :", profileError);
+
         alert(JSON.stringify(profileError, null, 2));
+
         return;
+
     }
 
 
-    // Connexion
+    // ==========================================
+    // CONNEXION APRÈS INSCRIPTION
+    // ==========================================
+
     const { error: loginError } =
         await sb.auth.signInWithPassword({
 
@@ -175,10 +200,11 @@ console.log("Code de parrainage utilisé :", referralCode);
 
     }
 
-       // Redirection directe vers le tableau de bord après inscription
-window.location.href = "dashboard.html";
+    // Redirection directe vers le tableau de bord après inscription
+    window.location.href = "dashboard.html";
 
 }
+
 
 // ==========================================
 // CONNEXION
@@ -194,6 +220,7 @@ function initLogin() {
 
 }
 
+
 async function loginUser(e) {
 
     e.preventDefault();
@@ -206,24 +233,304 @@ async function loginUser(e) {
 
     // Connexion
     const { data, error } = await sb.auth.signInWithPassword({
+
         email,
         password
+
     });
 
     if (error) {
+
         alert(error.message);
+
         return;
+
     }
 
     const user = data.user;
 
-   // Tous les membres accèdent directement au tableau de bord
-window.location.href = "dashboard.html";
+    // Tous les membres accèdent directement au tableau de bord
+    window.location.href = "dashboard.html";
 
 }
 
+
 // ==========================================
-// DECONNEXION
+// MOT DE PASSE OUBLIÉ
+// ==========================================
+
+function initForgotPassword() {
+
+    const link = document.getElementById("forgotPasswordLink");
+
+    if (!link) return;
+
+    link.addEventListener("click", sendPasswordResetEmail);
+
+}
+
+
+async function sendPasswordResetEmail(e) {
+
+    e.preventDefault();
+
+    const emailInput = document.getElementById("email");
+
+    const message = document.getElementById("authMessage");
+
+    const link = document.getElementById("forgotPasswordLink");
+
+    const email = emailInput
+        ? emailInput.value.trim().toLowerCase()
+        : "";
+
+    if (!email) {
+
+        showAuthMessage(
+            message,
+            "Veuillez d'abord saisir votre adresse e-mail.",
+            "error"
+        );
+
+        if (emailInput) emailInput.focus();
+
+        return;
+
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        showAuthMessage(
+            message,
+            "Veuillez saisir une adresse e-mail valide.",
+            "error"
+        );
+
+        if (emailInput) emailInput.focus();
+
+        return;
+
+    }
+
+    if (!window.sb) {
+
+        showAuthMessage(
+            message,
+            "Le service de connexion n'est pas disponible. Veuillez réessayer.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const originalText = link.textContent;
+
+    link.textContent = "Envoi en cours...";
+
+    link.style.pointerEvents = "none";
+
+    try {
+
+        const baseUrl =
+            (typeof APP_URL !== "undefined" && APP_URL)
+                ? APP_URL.replace(/\/+$/, "")
+                : window.location.origin;
+
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+
+            redirectTo: baseUrl + "/reset-password.html"
+
+        });
+
+        if (error) throw error;
+
+        showAuthMessage(
+            message,
+            "Si un compte est associé à cette adresse, un e-mail de réinitialisation vient d'être envoyé. Consultez votre boîte de réception ainsi que vos courriers indésirables.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Erreur d'envoi du lien de réinitialisation :",
+            error
+        );
+
+        showAuthMessage(
+            message,
+            "Impossible d'envoyer le lien pour le moment. Vérifiez votre connexion et réessayez.",
+            "error"
+        );
+
+    } finally {
+
+        link.textContent = originalText;
+
+        link.style.pointerEvents = "";
+
+    }
+
+}
+
+
+// ==========================================
+// RÉINITIALISATION DU MOT DE PASSE
+// ==========================================
+
+function initResetPassword() {
+
+    const form = document.getElementById("resetPasswordForm");
+
+    if (!form) return;
+
+    const message = document.getElementById("resetMessage");
+
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    // Supabase récupère la session à partir du lien sécurisé reçu par e-mail.
+    sb.auth.getSession().then(({ data, error }) => {
+
+        if (error || !data.session) {
+
+            showAuthMessage(
+                message,
+                "Ce lien est invalide ou a expiré. Retournez à la connexion et demandez un nouveau lien.",
+                "error"
+            );
+
+            form.style.display = "none";
+
+            return;
+
+        }
+
+        form.style.display = "flex";
+
+    }).catch(error => {
+
+        console.error(
+            "Vérification du lien de réinitialisation :",
+            error
+        );
+
+        showAuthMessage(
+            message,
+            "Impossible de vérifier ce lien. Demandez un nouveau lien de réinitialisation.",
+            "error"
+        );
+
+        form.style.display = "none";
+
+    });
+
+
+    form.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const password =
+            document.getElementById("newPassword").value;
+
+        const confirmation =
+            document.getElementById("confirmNewPassword").value;
+
+        if (password.length < 8) {
+
+            showAuthMessage(
+                message,
+                "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (password !== confirmation) {
+
+            showAuthMessage(
+                message,
+                "Les deux mots de passe ne correspondent pas.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Enregistrement...";
+
+        try {
+
+            const { error } = await sb.auth.updateUser({
+
+                password: password
+
+            });
+
+            if (error) throw error;
+
+            showAuthMessage(
+                message,
+                "Votre mot de passe a été modifié avec succès. Vous allez être redirigé vers la connexion.",
+                "success"
+            );
+
+            // Fermer la session de récupération après le changement.
+            await sb.auth.signOut();
+
+            setTimeout(() => {
+
+                window.location.href = "login.html";
+
+            }, 1800);
+
+        } catch (error) {
+
+            console.error(
+                "Erreur de modification du mot de passe :",
+                error
+            );
+
+            showAuthMessage(
+                message,
+                "La modification a échoué. Le lien est peut-être expiré. Demandez-en un nouveau.",
+                "error"
+            );
+
+            submitButton.disabled = false;
+
+            submitButton.textContent =
+                "Enregistrer le nouveau mot de passe";
+
+        }
+
+    });
+
+}
+
+
+// ==========================================
+// MESSAGE DE RETOUR AUTHENTIFICATION
+// ==========================================
+
+function showAuthMessage(element, text, type) {
+
+    if (!element) return;
+
+    element.textContent = text;
+
+    element.className = "auth-message " + type;
+
+}
+
+
+// ==========================================
+// DÉCONNEXION
 // ==========================================
 
 async function logout() {

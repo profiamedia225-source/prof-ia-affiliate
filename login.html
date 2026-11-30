@@ -156,6 +156,47 @@
             transform: scale(.98);
         }
 
+        .forgot-password {
+            display: block;
+            width: 100%;
+            margin: -5px 0 2px;
+            color: #00ed83;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: right;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .auth-message {
+            display: none;
+            margin: 12px 0 0;
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .auth-message.success {
+            display: block;
+            color: #b9ffd9;
+            background: rgba(0, 230, 118, .12);
+            border: 1px solid rgba(0, 230, 118, .28);
+        }
+
+        .auth-message.error {
+            display: block;
+            color: #ffd1d1;
+            background: rgba(255, 70, 70, .12);
+            border: 1px solid rgba(255, 90, 90, .28);
+        }
+
         .login-link {
             margin: 25px 0 0;
             color: #b9c9df;
@@ -316,6 +357,10 @@
                     required
                 >
 
+                <a href="#" id="forgotPasswordLink" class="forgot-password">
+                    Mot de passe oublié ?
+                </a>
+
                 <button
                     type="submit"
                     class="login-submit"
@@ -324,6 +369,8 @@
                 </button>
 
             </form>
+
+            <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
 
             <p class="login-link">
                 Pas encore inscrit ?
