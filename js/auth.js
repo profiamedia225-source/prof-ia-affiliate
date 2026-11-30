@@ -101,42 +101,59 @@ async function registerUser(e) {
 
     }
 
-    // Création du profil
+ 
+    // ==========================================
+    // IDENTIFICATION DU PARRAIN
+    // ==========================================
+
+    let referredBy = null;
+
+    if (referralCode) {
+        const { data: sponsor, error: sponsorError } = await sb
+            .from("profiles")
+            .select("id")
+            .eq("affiliate_code", referralCode)
+            .maybeSingle();
+
+        if (sponsorError) {
+            console.error("Erreur recherche parrain :", sponsorError);
+            alert("Impossible de vérifier le code de parrainage.");
+            return;
+        }
+
+        if (sponsor) {
+            referredBy = sponsor.id;
+        } else {
+            console.warn("Code de parrainage introuvable :", referralCode);
+        }
+    }
+
+    // ==========================================
+    // CRÉATION DU PROFIL
+    // ==========================================
+
     const { error: profileError } = await sb
         .from("profiles")
         .insert({
+            id: user.id,
+            fullname,
+            email,
+            phone,
+            country,
+            affiliate_code: affiliateCode,
+            affiliate_link: affiliateLink,
+            status: "active",
+            role: "affiliate",
+            referred_by: referredBy,
+            pending_referral_code: null
+        });
 
-    id: user.id,
+    if (profileError) {
+        console.error(profileError);
+        alert(JSON.stringify(profileError, null, 2));
+        return;
+    }
 
-    fullname,
-
-    email,
-
-    phone,
-
-    country,
-
-    affiliate_code: affiliateCode,
-
-    affiliate_link: affiliateLink,
-
-    status: "active",
-
-    role: "affiliate",
-
-    pending_referral_code: referralCode || null
-
-});
-
-   if (profileError) {
-
-    console.error(profileError);
-
-    alert(JSON.stringify(profileError, null, 2));
-
-    return;
-
-}
 
     // Connexion
     const { error: loginError } =
