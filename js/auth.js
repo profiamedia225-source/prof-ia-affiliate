@@ -110,11 +110,22 @@ console.log("Code de parrainage utilisé :", referralCode);
     let referredBy = null;
 
     if (referralCode) {
-        const { data: sponsor, error: sponsorError } = await sb
-            .from("profiles")
-            .select("id")
-            .eq("affiliate_code", referralCode)
-            .maybeSingle();
+        const { data: sponsorId, error: sponsorError } = await sb
+    .rpc("get_sponsor_id", {
+        p_affiliate_code: referralCode
+    });
+
+if (sponsorError) {
+    console.error("Erreur recherche parrain :", sponsorError);
+    alert("Impossible de vérifier le code de parrainage.");
+    return;
+}
+
+if (sponsorId) {
+    referredBy = sponsorId;
+} else {
+    console.warn("Aucun parrain trouvé pour :", referralCode);
+}
 
         if (sponsorError) {
             console.error("Erreur recherche parrain :", sponsorError);
