@@ -10,10 +10,6 @@ Rôle : Authentification
 // CODE D'AFFILIATION
 // ==========================================
 
-const referralCode =
-    localStorage.getItem("affiliate_ref");
-    console.log("Referral Code :", referralCode);
-
 document.addEventListener("DOMContentLoaded", () => {
 
     initRegister();
@@ -38,6 +34,11 @@ function initRegister() {
 async function registerUser(e) {
 
     e.preventDefault();
+
+    // Récupérer le code de parrainage au moment de l'inscription
+const referralCode = localStorage.getItem("affiliate_ref");
+
+console.log("Code de parrainage utilisé :", referralCode);
 
     const fullname = document.getElementById("fullname").value.trim();
     const email = document.getElementById("email").value.trim().toLowerCase();
