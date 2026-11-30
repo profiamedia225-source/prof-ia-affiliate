@@ -103,6 +103,7 @@ console.log("Code de parrainage utilisé :", referralCode);
     }
 
  
+   
     // ==========================================
     // IDENTIFICATION DU PARRAIN
     // ==========================================
@@ -110,22 +111,11 @@ console.log("Code de parrainage utilisé :", referralCode);
     let referredBy = null;
 
     if (referralCode) {
-        const { data: sponsorId, error: sponsorError } = await sb
-    .rpc("get_sponsor_id", {
-        p_affiliate_code: referralCode
-    });
 
-if (sponsorError) {
-    console.error("Erreur recherche parrain :", sponsorError);
-    alert("Impossible de vérifier le code de parrainage.");
-    return;
-}
-
-if (sponsorId) {
-    referredBy = sponsorId;
-} else {
-    console.warn("Aucun parrain trouvé pour :", referralCode);
-}
+        const { data: sponsorId, error: sponsorError } =
+            await sb.rpc("get_sponsor_id", {
+                p_affiliate_code: referralCode.trim()
+            });
 
         if (sponsorError) {
             console.error("Erreur recherche parrain :", sponsorError);
@@ -133,10 +123,11 @@ if (sponsorId) {
             return;
         }
 
-        if (sponsor) {
-            referredBy = sponsor.id;
+        if (sponsorId) {
+            referredBy = sponsorId;
+            console.log("Parrain identifié :", referredBy);
         } else {
-            console.warn("Code de parrainage introuvable :", referralCode);
+            console.warn("Code affilié introuvable :", referralCode);
         }
     }
 
@@ -161,7 +152,7 @@ if (sponsorId) {
         });
 
     if (profileError) {
-        console.error(profileError);
+        console.error("Erreur création profil :", profileError);
         alert(JSON.stringify(profileError, null, 2));
         return;
     }
