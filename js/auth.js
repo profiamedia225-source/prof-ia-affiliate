@@ -345,11 +345,13 @@ async function sendPasswordResetEmail(e) {
 
         if (error) throw error;
 
-        showAuthMessage(
-            message,
-            "Si un compte est associé à cette adresse, un e-mail de réinitialisation vient d'être envoyé. Consultez votre boîte de réception ainsi que vos courriers indésirables.",
-            "success"
-        );
+       
+showAuthMessage(
+    message,
+    "✅ DEMANDE ENVOYÉE AVEC SUCCÈS !\n\nNous venons de vous envoyer un e-mail contenant un lien sécurisé pour modifier votre mot de passe.\n\n📩 ÉTAPE 1 : Ouvrez votre boîte e-mail.\n\n📩 ÉTAPE 2 : Recherchez le message de PROF IA MEDIA (vérifiez aussi les courriers indésirables).\n\n📩 ÉTAPE 3 : Cliquez sur le bouton « Reset password ».\n\n📩 ÉTAPE 4 : Choisissez et confirmez votre nouveau mot de passe.",
+    "success"
+);
+
 
     } catch (error) {
 

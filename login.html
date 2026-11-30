@@ -315,6 +315,33 @@
                 animation-duration: .01ms !important;
             }
         }
+
+
+.auth-message {
+    display: none;
+    width: 100%;
+    margin: 15px 0;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.auth-message.success {
+    display: block;
+    background: rgba(0, 230, 118, 0.12);
+    border: 1px solid #00e676;
+    color: #ffffff;
+}
+
+.auth-message.error {
+    display: block;
+    background: rgba(255, 70, 70, 0.12);
+    border: 1px solid #ff5555;
+    color: #ffffff;
+}
+
     </style>
 </head>
 
