@@ -266,6 +266,21 @@ img {
     border-radius: 14px;
 }
 
+/* CARTES DE L'ESPACE AFFILIÉ */
+
+.pim-benefit {
+    padding: 0;
+    overflow: hidden;
+    border-radius: 17px;
+    transition: .25s;
+}
+
+.pim-benefit:hover {
+    transform: translateY(-5px);
+    border-color: rgba(25,216,121,.6);
+    box-shadow: 0 14px 35px rgba(0,0,0,.25);
+}
+
 .pim-step-number {
     display: inline-grid;
     place-items: center;
@@ -292,19 +307,39 @@ img {
     line-height: 1.5;
 }
 
-/* AVANTAGES : IMAGES PERSONNELLES */
+/* IMAGES PERSONNELLES DES CARTES AFFILIÉ */
 
 .pim-benefit-icon {
     display: block;
-    margin-bottom: 10px;
+    width: 100%;
+    height: 155px;
+    margin: 0;
+    overflow: hidden;
+    background: var(--surface2);
 }
 
 .pim-benefit-icon img {
     display: block;
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-    border-radius: 8px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.pim-benefit h3,
+.pim-benefit p {
+    margin-left: 18px;
+    margin-right: 18px;
+}
+
+.pim-benefit h3 {
+    margin-top: 16px;
+    margin-bottom: 7px;
+}
+
+.pim-benefit p {
+    margin-top: 0;
+    margin-bottom: 18px;
 }
 
 /* APPEL À L'ACTION */
@@ -522,9 +557,13 @@ img {
         gap: 10px;
     }
 
-    .pim-step,
-    .pim-benefit {
+    .pim-step {
         padding: 14px;
+        border-radius: 12px;
+    }
+
+    .pim-benefit {
+        padding: 0;
         border-radius: 12px;
     }
 
@@ -545,9 +584,8 @@ img {
         font-size: 13px;
     }
 
-    .pim-benefit-icon img {
-        width: 56px;
-        height: 56px;
+    .pim-benefit-icon {
+        height: 125px;
     }
 
     /* Appel à l'action */
@@ -837,6 +875,7 @@ img {
 
             <div class="pim-benefits">
 
+                <!-- CARTE COMMISSIONS -->
                 <article class="pim-benefit">
                     <span class="pim-benefit-icon">
                         <img src="images/commission.jpg" alt="Illustration des commissions">
@@ -845,6 +884,7 @@ img {
                     <p>Gérez vos gains.</p>
                 </article>
 
+                <!-- CARTE STATISTIQUES -->
                 <article class="pim-benefit">
                     <span class="pim-benefit-icon">
                         <img src="images/statistiques.jpg" alt="Illustration des statistiques">
@@ -853,6 +893,7 @@ img {
                     <p>Suivez vos résultats.</p>
                 </article>
 
+                <!-- CARTE LIEN PERSONNEL -->
                 <article class="pim-benefit">
                     <span class="pim-benefit-icon">
                         <img src="images/lien.jpg" alt="Illustration du lien personnel">
@@ -861,6 +902,7 @@ img {
                     <p>Partagez vos offres.</p>
                 </article>
 
+                <!-- CARTE RETRAITS -->
                 <article class="pim-benefit">
                     <span class="pim-benefit-icon">
                         <img src="images/retrait.jpg" alt="Illustration des retraits">
