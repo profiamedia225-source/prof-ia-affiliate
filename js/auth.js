@@ -474,20 +474,19 @@ function initResetPassword() {
 
             if (error) throw error;
 
-            showAuthMessage(
-                message,
-                "Votre mot de passe a été modifié avec succès. Vous allez être redirigé vers la connexion.",
-                "success"
-            );
+            
+showAuthMessage(
+    message,
+    "Votre mot de passe a été modifié avec succès ! Vous allez accéder à votre espace personnel.",
+    "success"
+);
 
-            // Fermer la session de récupération après le changement.
-            await sb.auth.signOut();
+// Conserver la session Supabase.
+// L'utilisateur reste connecté après la modification.
+setTimeout(() => {
+    window.location.href = "dashboard.html";
+}, 2000);
 
-            setTimeout(() => {
-
-                window.location.href = "login.html";
-
-            }, 1800);
 
         } catch (error) {
 
