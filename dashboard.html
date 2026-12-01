@@ -40,6 +40,7 @@
         }
 
         /* CONTENU PRINCIPAL */
+
         .content {
             box-sizing: border-box;
             width: auto;
@@ -68,6 +69,7 @@
         }
 
         /* ACCUEIL */
+
         .top-header {
             background: linear-gradient(120deg, #ffffff, #eef4ff);
             border: 1px solid var(--border);
@@ -119,6 +121,7 @@
         }
 
         /* CARTES DE NAVIGATION */
+
         .quick-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -154,6 +157,53 @@
         .quick-card:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 25px rgba(15, 23, 42, .08);
+        }
+
+        /* IMAGES DES CARTES RETRAITS / COMMISSIONS / FILLEULS */
+
+        .quick-card-image {
+            display: block;
+            width: calc(100% + 30px);
+            height: 145px;
+            max-width: none;
+            margin: -15px -15px 13px;
+            object-fit: cover;
+            border-radius: 14px 14px 0 0;
+            background: #e8edf4;
+        }
+
+        .quick-card.has-image {
+            justify-content: flex-start;
+            padding: 0 15px 15px;
+            overflow: hidden;
+        }
+
+        .quick-card.has-image h3 {
+            margin-top: 0;
+        }
+
+        @media (max-width: 768px) {
+            .quick-card-image {
+                height: 125px;
+                margin: -12px -12px 11px;
+                width: calc(100% + 24px);
+            }
+
+            .quick-card.has-image {
+                padding: 0 12px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-card-image {
+                height: 105px;
+                margin: -10px -10px 9px;
+                width: calc(100% + 20px);
+            }
+
+            .quick-card.has-image {
+                padding: 0 10px 10px;
+            }
         }
 
         .quick-icon {
@@ -196,6 +246,7 @@
         }
 
         /* TITRE DE LA FORMATION : SANS FOND VERT */
+
         #trainingAccessContainer .quick-card h3 {
             display: block;
             width: auto;
@@ -219,6 +270,7 @@
         }
 
         /* BOUTON ACCÈS FORMATION */
+
         #trainingAccessContainer .quick-card a,
         #trainingAccessContainer .quick-card button,
         #trainingAccessContainer .quick-card .btn,
@@ -247,6 +299,7 @@
         }
 
         /* STATISTIQUES */
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -286,6 +339,7 @@
         }
 
         /* SECTIONS */
+
         .profile-section,
         .affiliate-box,
         .activity {
@@ -308,6 +362,7 @@
         }
 
         /* PROFIL */
+
         .profile-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -338,6 +393,7 @@
         }
 
         /* AFFILIATION */
+
         .affiliate-box {
             background: linear-gradient(120deg, #ffffff, #f0f6ff);
         }
@@ -399,6 +455,7 @@
         }
 
         /* AUTRES FORMATIONS */
+
         .activity-description {
             color: var(--muted);
             font-size: 14px;
@@ -438,6 +495,7 @@
         }
 
         /* TABLETTES ET PETITS ORDINATEURS */
+
         @media (max-width: 1200px) {
             .quick-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -453,6 +511,7 @@
         }
 
         /* TABLETTES ET TELEPHONES */
+
         @media (max-width: 768px) {
             .content {
                 padding: 16px;
@@ -507,6 +566,7 @@
         }
 
         /* TELEPHONES */
+
         @media (max-width: 480px) {
             .content {
                 padding: 12px;
@@ -599,6 +659,7 @@
         }
 
         /* TRES PETITS TELEPHONES : 320 A 380 PX */
+
         @media (max-width: 380px) {
             .content {
                 padding: 10px;
@@ -625,6 +686,7 @@
         }
 
         /* GRANDS ECRANS */
+
         @media (min-width: 1600px) {
             .content {
                 padding: 34px 40px;
@@ -636,424 +698,408 @@
             }
         }
 
-
-/* ==========================================
-   CORRECTION RESPONSIVE DEFINITIVE
-   PROF IA MEDIA PARTNERS
-   ========================================== */
-
-/* ORDINATEUR */
-
-@media (min-width: 769px) {
-
-    #sidebar-container {
-        position: static;
-        width: 0;
-        height: 0;
-        flex: none;
-    }
-
-    #sidebar-container .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 250px;
-        height: 100vh;
-        height: 100dvh;
-        padding: 15px 18px;
-        overflow-y: auto;
-        scrollbar-width: auto;
-        scrollbar-color: #8295b5 #263957;
-    }
-
-    #sidebar-container .sidebar-toggle,
-    #sidebar-container .sidebar-overlay {
-        display: none !important;
-    }
-
-    .content {
-        margin-left: 250px;
-        margin-right: 0;
-        width: calc(100% - 250px);
-    }
-}
-
-/* TABLETTES ET TELEPHONES */
-
-@media (max-width: 768px) {
-
-    /* Suppression de l'espace réservé au menu */
-
-    .dashboard {
-        display: block !important;
-        width: 100% !important;
-        min-height: 100vh;
-        min-height: 100dvh;
-    }
-
-    #sidebar-container {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 0 !important;
-        height: 0 !important;
-        min-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        flex: none !important;
-        z-index: 1300;
-        pointer-events: none;
-    }
-
-    /* Sidebar indépendante du Dashboard */
-
-    #sidebar-container .sidebar {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        bottom: 0 !important;
-        width: min(300px, 85vw) !important;
-        max-width: 85vw !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        padding: 65px 18px 20px !important;
-        margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        transform: translateX(-105%);
-        visibility: hidden;
-        z-index: 1200;
-        pointer-events: auto;
-        transition: transform .3s ease, visibility .3s ease;
-    }
-
-    #sidebar-container .sidebar.is-open {
-        transform: translateX(0);
-        visibility: visible;
-    }
-
-    /* Bouton hamburger */
-
-    #sidebar-container .sidebar-toggle {
-        position: fixed !important;
-        top: 14px !important;
-        left: 14px !important;
-        width: 44px !important;
-        height: 44px !important;
-        display: flex !important;
-        z-index: 1301 !important;
-        pointer-events: auto;
-    }
-
-    /* Fond sombre */
-
-    #sidebar-container .sidebar-overlay {
-        position: fixed !important;
-        inset: 0 !important;
-        display: none;
-        z-index: 1100 !important;
-        pointer-events: auto;
-    }
-
-    #sidebar-container .sidebar-overlay.is-visible {
-        display: block !important;
-    }
-
-    /* Rapprochement du logo et du menu */
-
-    #sidebar-container .logo {
-        margin-top: 0 !important;
-        margin-bottom: 15px !important;
-    }
-
-    #sidebar-container .logo img {
-        width: 60px;
-        margin-bottom: 5px;
-    }
-
-    #sidebar-container .sidebar li {
-        margin-bottom: 5px;
-    }
-
-    #sidebar-container .sidebar a {
-        padding: 11px 13px;
-    }
-
-    /* Contenu principal */
-
-    .content {
-        display: block !important;
-        position: relative;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        padding: 75px 16px 22px !important;
-    }
-
-}
-
-/* PETITS TELEPHONES */
-
-@media (max-width: 480px) {
-
-    .content {
-        padding: 72px 12px 18px !important;
-    }
-
-    .top-header {
-        margin-top: 0 !important;
-    }
-
-}
-
-/* BARRE DE DEFILEMENT SUR ORDINATEUR */
-
-@media (min-width: 769px) {
-
-    #sidebar-container .sidebar::-webkit-scrollbar {
-        width: 10px;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar-track {
-        background: #263957;
-        border-radius: 10px;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar-thumb {
-        background: #8295b5;
-        border: 2px solid #263957;
-        border-radius: 10px;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar-thumb:hover {
-        background: #b7c5dc;
-    }
-
-    #sidebar-container .logo {
-        margin-bottom: 18px;
-    }
-
-}
-
-
-/* ==========================================
-   CORRECTION FINALE DU DASHBOARD
-   PROF IA MEDIA PARTNERS
-   ========================================== */
-
-/* 1. SIDEBAR FIXE SUR ORDINATEUR */
-
-@media (min-width: 769px) {
-
-    #sidebar-container {
-        position: fixed !important;
-        inset: 0 auto 0 0 !important;
-        width: 250px !important;
-        height: 100vh !important;
-        height: 100dvh !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        z-index: 1200 !important;
-        flex: none !important;
-    }
-
-    #sidebar-container .sidebar {
-        position: absolute !important;
-        inset: 0 auto 0 0 !important;
-        width: 250px !important;
-        height: 100% !important;
-        max-height: 100% !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
-        transform: none !important;
-        visibility: visible !important;
-    }
-
-    .dashboard {
-        display: flex !important;
-        align-items: stretch;
-    }
-
-    .dashboard > .content {
-        margin-left: 250px !important;
-        margin-right: 0 !important;
-        width: calc(100% - 250px) !important;
-        max-width: none !important;
-        flex: 1 1 auto !important;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar {
-        width: 9px;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar-track {
-        background: #263957;
-    }
-
-    #sidebar-container .sidebar::-webkit-scrollbar-thumb {
-        background: #8295b5;
-        border: 2px solid #263957;
-        border-radius: 10px;
-    }
-}
-
-/* 2. PETITS ORDINATEURS */
-
-@media (min-width: 769px) and (max-width: 1100px) {
-
-    #sidebar-container,
-    #sidebar-container .sidebar {
-        width: 220px !important;
-    }
-
-    .dashboard > .content {
-        margin-left: 220px !important;
-        width: calc(100% - 220px) !important;
-    }
-}
-
-/* 3. ACCUEIL MOBILE PLUS COMPACT */
-
-@media (max-width: 768px) {
-
-    .dashboard {
-        display: block !important;
-        width: 100% !important;
-        min-height: 100vh;
-        min-height: 100dvh;
-    }
-
-    #sidebar-container {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 0 !important;
-        height: 0 !important;
-        z-index: 1300 !important;
-    }
-
-    .dashboard > .content {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        margin: 0 !important;
-        padding: 75px 16px 20px !important;
-    }
-
-    .top-header {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        justify-content: flex-start !important;
-
-        width: 100% !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-
-        padding: 18px !important;
-        margin: 0 0 18px !important;
-        gap: 12px !important;
-    }
-
-    .welcome-block {
-        flex: none !important;
-        width: 100%;
-    }
-
-    .welcome-block .hello {
-        margin-bottom: 6px !important;
-    }
-
-    .welcome-block h1 {
-        margin-bottom: 10px !important;
-    }
-
-    #todayDate {
-        position: static !important;
-        margin: 4px 0 0 !important;
-        padding: 0 !important;
-        align-self: flex-start !important;
-    }
-
-    .quick-grid {
-        margin-top: 0 !important;
-    }
-}
-
-/* 4. PETITS TELEPHONES */
-
-@media (max-width: 480px) {
-
-    .dashboard > .content {
-        padding: 72px 12px 18px !important;
-    }
-
-    .top-header {
-        padding: 16px !important;
-        gap: 10px !important;
-        border-radius: 17px !important;
-    }
-
-    .welcome-block h1 {
-        font-size: 21px !important;
-    }
-
-    .status {
-        font-size: 12px !important;
-        padding: 6px 11px !important;
-    }
-
-    #todayDate {
-        font-size: 12px !important;
-    }
-}
-
-
-/* ==========================================
-   ORGANISATION DES FORMATIONS ACHETÉES
-   ========================================== */
-
-/* Le conteneur occupe toute la largeur de la grille */
-.quick-grid #trainingAccessContainer {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, 230px), 1fr)
-    );
-    gap: 14px;
-    width: 100%;
-    min-width: 0;
-    align-items: stretch;
-}
-
-/* Chaque formation possède sa propre carte */
-#trainingAccessContainer .quick-card {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    min-height: 150px;
-}
-
-/* Affichage sur téléphone */
-@media (max-width: 768px) {
-    .quick-grid #trainingAccessContainer {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-}
-
-@media (max-width: 380px) {
-    .quick-grid #trainingAccessContainer {
-        grid-template-columns: 1fr;
-    }
-}
-
+        /* ==========================================
+           CORRECTION RESPONSIVE DEFINITIVE
+           PROF IA MEDIA PARTNERS
+           ========================================== */
+
+        /* ORDINATEUR */
+
+        @media (min-width: 769px) {
+
+            #sidebar-container {
+                position: static;
+                width: 0;
+                height: 0;
+                flex: none;
+            }
+
+            #sidebar-container .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 250px;
+                height: 100vh;
+                height: 100dvh;
+                padding: 15px 18px;
+                overflow-y: auto;
+                scrollbar-width: auto;
+                scrollbar-color: #8295b5 #263957;
+            }
+
+            #sidebar-container .sidebar-toggle,
+            #sidebar-container .sidebar-overlay {
+                display: none !important;
+            }
+
+            .content {
+                margin-left: 250px;
+                margin-right: 0;
+                width: calc(100% - 250px);
+            }
+        }
+
+        /* TABLETTES ET TELEPHONES */
+
+        @media (max-width: 768px) {
+
+            .dashboard {
+                display: block !important;
+                width: 100% !important;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            #sidebar-container {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 0 !important;
+                height: 0 !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                flex: none !important;
+                z-index: 1300;
+                pointer-events: none;
+            }
+
+            #sidebar-container .sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: min(300px, 85vw) !important;
+                max-width: 85vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                padding: 65px 18px 20px !important;
+                margin: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                transform: translateX(-105%);
+                visibility: hidden;
+                z-index: 1200;
+                pointer-events: auto;
+                transition: transform .3s ease, visibility .3s ease;
+            }
+
+            #sidebar-container .sidebar.is-open {
+                transform: translateX(0);
+                visibility: visible;
+            }
+
+            /* Bouton hamburger */
+
+            #sidebar-container .sidebar-toggle {
+                position: fixed !important;
+                top: 14px !important;
+                left: 14px !important;
+                width: 44px !important;
+                height: 44px !important;
+                display: flex !important;
+                z-index: 1301 !important;
+                pointer-events: auto;
+            }
+
+            /* Fond sombre */
+
+            #sidebar-container .sidebar-overlay {
+                position: fixed !important;
+                inset: 0 !important;
+                display: none;
+                z-index: 1100 !important;
+                pointer-events: auto;
+            }
+
+            #sidebar-container .sidebar-overlay.is-visible {
+                display: block !important;
+            }
+
+            /* Rapprochement du logo et du menu */
+
+            #sidebar-container .logo {
+                margin-top: 0 !important;
+                margin-bottom: 15px !important;
+            }
+
+            #sidebar-container .logo img {
+                width: 60px;
+                margin-bottom: 5px;
+            }
+
+            #sidebar-container .sidebar li {
+                margin-bottom: 5px;
+            }
+
+            #sidebar-container .sidebar a {
+                padding: 11px 13px;
+            }
+
+            /* Contenu principal */
+
+            .content {
+                display: block !important;
+                position: relative;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 75px 16px 22px !important;
+            }
+        }
+
+        /* PETITS TELEPHONES */
+
+        @media (max-width: 480px) {
+
+            .content {
+                padding: 72px 12px 18px !important;
+            }
+
+            .top-header {
+                margin-top: 0 !important;
+            }
+        }
+
+        /* BARRE DE DEFILEMENT SUR ORDINATEUR */
+
+        @media (min-width: 769px) {
+
+            #sidebar-container .sidebar::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar-track {
+                background: #263957;
+                border-radius: 10px;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar-thumb {
+                background: #8295b5;
+                border: 2px solid #263957;
+                border-radius: 10px;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar-thumb:hover {
+                background: #b7c5dc;
+            }
+
+            #sidebar-container .logo {
+                margin-bottom: 18px;
+            }
+        }
+
+        /* ==========================================
+           CORRECTION FINALE DU DASHBOARD
+           PROF IA MEDIA PARTNERS
+           ========================================== */
+
+        /* 1. SIDEBAR FIXE SUR ORDINATEUR */
+
+        @media (min-width: 769px) {
+
+            #sidebar-container {
+                position: fixed !important;
+                inset: 0 auto 0 0 !important;
+                width: 250px !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                z-index: 1200 !important;
+                flex: none !important;
+            }
+
+            #sidebar-container .sidebar {
+                position: absolute !important;
+                inset: 0 auto 0 0 !important;
+                width: 250px !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                transform: none !important;
+                visibility: visible !important;
+            }
+
+            .dashboard {
+                display: flex !important;
+                align-items: stretch;
+            }
+
+            .dashboard > .content {
+                margin-left: 250px !important;
+                margin-right: 0 !important;
+                width: calc(100% - 250px) !important;
+                max-width: none !important;
+                flex: 1 1 auto !important;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar {
+                width: 9px;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar-track {
+                background: #263957;
+            }
+
+            #sidebar-container .sidebar::-webkit-scrollbar-thumb {
+                background: #8295b5;
+                border: 2px solid #263957;
+                border-radius: 10px;
+            }
+        }
+
+        /* 2. PETITS ORDINATEURS */
+
+        @media (min-width: 769px) and (max-width: 1100px) {
+
+            #sidebar-container,
+            #sidebar-container .sidebar {
+                width: 220px !important;
+            }
+
+            .dashboard > .content {
+                margin-left: 220px !important;
+                width: calc(100% - 220px) !important;
+            }
+        }
+
+        /* 3. ACCUEIL MOBILE PLUS COMPACT */
+
+        @media (max-width: 768px) {
+
+            .dashboard {
+                display: block !important;
+                width: 100% !important;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            #sidebar-container {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 0 !important;
+                height: 0 !important;
+                z-index: 1300 !important;
+            }
+
+            .dashboard > .content {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 75px 16px 20px !important;
+            }
+
+            .top-header {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                padding: 18px !important;
+                margin: 0 0 18px !important;
+                gap: 12px !important;
+            }
+
+            .welcome-block {
+                flex: none !important;
+                width: 100%;
+            }
+
+            .welcome-block .hello {
+                margin-bottom: 6px !important;
+            }
+
+            .welcome-block h1 {
+                margin-bottom: 10px !important;
+            }
+
+            #todayDate {
+                position: static !important;
+                margin: 4px 0 0 !important;
+                padding: 0 !important;
+                align-self: flex-start !important;
+            }
+
+            .quick-grid {
+                margin-top: 0 !important;
+            }
+        }
+
+        /* 4. PETITS TELEPHONES */
+
+        @media (max-width: 480px) {
+
+            .dashboard > .content {
+                padding: 72px 12px 18px !important;
+            }
+
+            .top-header {
+                padding: 16px !important;
+                gap: 10px !important;
+                border-radius: 17px !important;
+            }
+
+            .welcome-block h1 {
+                font-size: 21px !important;
+            }
+
+            .status {
+                font-size: 12px !important;
+                padding: 6px 11px !important;
+            }
+
+            #todayDate {
+                font-size: 12px !important;
+            }
+        }
+
+        /* ==========================================
+           ORGANISATION DES FORMATIONS ACHETÉES
+           ========================================== */
+
+        .quick-grid #trainingAccessContainer {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(100%, 230px), 1fr)
+            );
+            gap: 14px;
+            width: 100%;
+            min-width: 0;
+            align-items: stretch;
+        }
+
+        #trainingAccessContainer .quick-card {
+            width: 100%;
+            min-width: 0;
+            height: 100%;
+            min-height: 150px;
+        }
+
+        @media (max-width: 768px) {
+            .quick-grid #trainingAccessContainer {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .quick-grid #trainingAccessContainer {
+                grid-template-columns: 1fr;
+            }
+        }
 
     </style>
 </head>
@@ -1072,6 +1118,7 @@
         <header class="top-header">
 
             <div class="welcome-block">
+
                 <p class="hello" id="greeting">
                     Bonjour 👋 Heureux de vous retrouver !
                 </p>
@@ -1079,11 +1126,13 @@
                 <h1 id="welcome">AMANI CESARD</h1>
 
                 <span class="status">🟢 Compte Actif</span>
+
             </div>
 
             <p id="todayDate"></p>
 
         </header>
+
 
         <!-- AUTRES FORMATIONS -->
         <section class="activity">
@@ -1103,71 +1152,144 @@
 
         </section>
 
+
         <!-- CARTES DE NAVIGATION -->
         <section class="quick-grid">
 
+            <!-- FORMATIONS ACHETÉES -->
             <div id="trainingAccessContainer">
+
                 <div class="quick-card">
+
                     <div class="quick-icon">🎓</div>
+
                     <h3>Mes formations</h3>
+
                     <p>Chargement de vos accès...</p>
+
                 </div>
+
             </div>
 
-            <a href="withdrawals.html" class="quick-card">
-                <div class="quick-icon">💳</div>
+
+            <!-- CARTE MES RETRAITS -->
+            <a href="withdrawals.html" class="quick-card has-image">
+
+                <img
+                    class="quick-card-image"
+                    src="images/retrait.jpg"
+                    alt="Illustration des retraits"
+                    loading="lazy"
+                >
+
                 <h3>Mes retraits</h3>
-                <p>Consultez votre solde et demandez un paiement.</p>
+
+                <p>
+                    Consultez votre solde et demandez un paiement.
+                </p>
+
             </a>
 
-            <a href="commissions.html" class="quick-card">
-                <div class="quick-icon">💰</div>
+
+            <!-- CARTE MES COMMISSIONS -->
+            <a href="commissions.html" class="quick-card has-image">
+
+                <img
+                    class="quick-card-image"
+                    src="images/commission.jpg"
+                    alt="Illustration des commissions"
+                    loading="lazy"
+                >
+
                 <h3>Mes commissions</h3>
-                <p>Découvrez les gains générés par vos ventes.</p>
+
+                <p>
+                    Découvrez les gains générés par vos ventes.
+                </p>
+
             </a>
 
-            <a href="referrals.html" class="quick-card">
-                <div class="quick-icon">👥</div>
+
+            <!-- CARTE MES FILLEULS -->
+            <a href="referrals.html" class="quick-card has-image">
+
+                <img
+                    class="quick-card-image"
+                    src="images/fieuls.jpg"
+                    alt="Illustration du réseau de filleuls"
+                    loading="lazy"
+                >
+
                 <h3>Mes filleuls</h3>
-                <p>Suivez les personnes que vous avez invitées.</p>
+
+                <p>
+                    Suivez les personnes que vous avez invitées.
+                </p>
+
             </a>
 
         </section>
+
 
         <!-- STATISTIQUES -->
         <section class="stats-grid">
 
             <div class="card">
+
                 <span class="icon">💰</span>
+
                 <h3>Solde disponible</h3>
+
                 <h2 id="commissionAmount">0 FCFA</h2>
+
             </div>
 
+
             <div class="card">
+
                 <span class="icon">⏳</span>
+
                 <h3>Retraits en attente</h3>
+
                 <h2 id="pendingWithdrawalAmount">0 FCFA</h2>
+
             </div>
 
+
             <div class="card">
+
                 <span class="icon">💳</span>
+
                 <h3>Total des retraits</h3>
+
                 <h2 id="withdrawAmount">0 FCFA</h2>
+
             </div>
 
+
             <div class="card">
+
                 <span class="icon">📈</span>
+
                 <h3>Mes ventes</h3>
+
                 <h2 id="salesCount">0</h2>
+
             </div>
 
+
             <div class="card">
+
                 <span class="icon">👥</span>
+
                 <h3>Mes filleuls</h3>
+
                 <h2 id="referralCount">0</h2>
+
             </div>
 
         </section>
+
 
         <!-- LIEN D'AFFILIATION -->
         <section class="affiliate-box">
@@ -1177,7 +1299,12 @@
                 Invitez et gagnez des commissions
             </h2>
 
-            <p style="color:#718096;font-size:14px;margin-top:-12px;margin-bottom:18px;">
+            <p style="
+                color:#718096;
+                font-size:14px;
+                margin-top:-12px;
+                margin-bottom:18px;
+            ">
                 Partagez votre lien personnel avec vos proches et votre communauté.
             </p>
 
@@ -1185,22 +1312,28 @@
                 id="affiliateLink"
                 type="text"
                 readonly
-                aria-label="Mon lien d'affiliation">
+                aria-label="Mon lien d'affiliation"
+            >
 
             <button
                 class="btn-primary"
                 type="button"
-                onclick="copyAffiliateLink()">
+                onclick="copyAffiliateLink()"
+            >
                 <i class="fas fa-copy"></i>
                 Copier mon lien
             </button>
 
             <div class="qr-section">
+
                 <h3>Ou partagez votre QR Code</h3>
+
                 <div id="qrcode"></div>
+
             </div>
 
         </section>
+
 
         <!-- PROFIL -->
         <section class="profile-section">
@@ -1245,7 +1378,9 @@
 
 </div>
 
+
 <!-- SCRIPTS EXISTANTS CONSERVÉS -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="js/config.js"></script>
