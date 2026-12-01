@@ -2,7 +2,7 @@
 /*
 ==========================================
 PROF IA MEDIA PARTNERS
-Version : 1.1
+Version : 1.2
 Fichier : dashboard.js
 Rôle : Tableau de bord
 ==========================================
@@ -86,10 +86,151 @@ function getCommissionCardHtml(product) {
 
 
 // ==========================================
+// STYLES DES CARTES DE FORMATIONS
+// ==========================================
+
+function injectDashboardCourseStyles() {
+
+    if (document.getElementById("dashboard-course-image-styles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "dashboard-course-image-styles";
+
+    style.textContent = `
+
+        .dashboard-course-image {
+            width: 100%;
+            height: 175px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #123c3a, #17304c);
+        }
+
+        .dashboard-course-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dashboard-course-image-fallback {
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            font-size: 30px;
+            text-align: center;
+        }
+
+        .dashboard-course-body {
+            padding: 16px;
+        }
+
+        .dashboard-course-details {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-course-details > button {
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 600px) {
+
+            .dashboard-course-image {
+                height: 155px;
+            }
+
+            .dashboard-course-body {
+                padding: 14px;
+            }
+
+            .dashboard-course-details > button {
+                width: 100%;
+            }
+
+        }
+
+    `;
+
+    document.head.appendChild(style);
+}
+
+
+// ==========================================
+// IMAGES DES FORMATIONS
+// Les chemins correspondent aux images de index.html.
+// ==========================================
+
+function getProductImage(product) {
+
+    const images = {
+
+        formation_complete:
+            "images/formation-creation-ia.jpg",
+
+        PIMF02:
+            "images/formation-montage-video.jpg",
+
+        PIMF03:
+            "images/formation-developpement-ia.jpg"
+
+    };
+
+    return images[product.product_code] || "";
+}
+
+
+function getProductImageHtml(product) {
+
+    const image = getProductImage(product);
+
+    const alt = (product.product_name || "Formation PROF IA MEDIA")
+        .replace(/"/g, "&quot;");
+
+    if (!image) {
+
+        return `
+            <div class="dashboard-course-image dashboard-course-image-fallback">
+                <span>🎓</span>
+            </div>
+        `;
+
+    }
+
+    return `
+        <div class="dashboard-course-image">
+
+            <img
+                src="${image}"
+                alt="${alt}"
+                loading="lazy"
+                onerror="
+                    this.style.display='none';
+                    this.parentElement.classList.add('dashboard-course-image-fallback');
+                    this.parentElement.insertAdjacentHTML(
+                        'beforeend',
+                        '<span>🎓 Image indisponible</span>'
+                    );
+                "
+            >
+
+        </div>
+    `;
+}
+
+
+// ==========================================
 // INITIALISATION DU DASHBOARD
 // ==========================================
 
 async function initDashboard() {
+
+    injectDashboardCourseStyles();
 
     // Vérifier la session
     const {
@@ -242,29 +383,33 @@ async function initDashboard() {
 
         card.className = "quick-card";
 
+        card.style.padding = "0";
+        card.style.overflow = "hidden";
 
         card.innerHTML = `
 
-            <div class="quick-icon">
-                🎓
+            ${getProductImageHtml(product)}
+
+            <div class="dashboard-course-body">
+
+                <h3>
+                    ${product.product_name}
+                </h3>
+
+                <p>
+                    🟢 Accès actif
+                </p>
+
+                ${getCommissionCardHtml(product)}
+
+                <button
+                    class="btn-primary training-access-btn"
+                    data-product-code="${product.product_code}"
+                >
+                    Accéder à la formation
+                </button>
+
             </div>
-
-            <h3>
-                ${product.product_name}
-            </h3>
-
-            <p>
-                🟢 Accès actif
-            </p>
-
-            ${getCommissionCardHtml(product)}
-
-            <button
-                class="btn-primary training-access-btn"
-                data-product-code="${product.product_code}"
-            >
-                Accéder à la formation
-            </button>
 
         `;
 
@@ -716,15 +861,11 @@ async function loadOtherProducts() {
 
 
             card.style.marginBottom = "15px";
-
-            card.style.padding = "20px";
-
+            card.style.padding = "0";
             card.style.borderRadius = "12px";
-
+            card.style.overflow = "hidden";
             card.style.background = "#f8f8f8";
-
-            card.style.border =
-                "1px solid #e5e5e5";
+            card.style.border = "1px solid #e5e5e5";
 
 
             const price =
@@ -738,57 +879,41 @@ async function loadOtherProducts() {
 
             card.innerHTML = `
 
-                <div style="
-                    display:flex;
-                    align-items:center;
-                    gap:15px;
-                    flex-wrap:wrap;
-                    justify-content:space-between;
-                ">
+                ${getProductImageHtml(product)}
 
-                    <div style="flex:1;">
+                <div class="dashboard-course-body">
 
-                        <div style="
-                            font-size:30px;
-                            margin-bottom:5px;
-                        ">
-                            🎓
+                    <div class="dashboard-course-details">
+
+                        <div style="flex:1; min-width:0;">
+
+                            <h3 style="margin:0 0 8px 0;">
+                                ${product.product_name}
+                            </h3>
+
+                            <p style="margin:0 0 8px 0;">
+                                ${
+                                    product.description ||
+                                    "Formation professionnelle disponible."
+                                }
+                            </p>
+
+                            <strong>
+                                ${price} ${currency}
+                            </strong>
+
+                            ${getCommissionCardHtml(product)}
+
                         </div>
 
-
-                        <h3 style="
-                            margin:0 0 8px 0;
-                        ">
-                            ${product.product_name}
-                        </h3>
-
-
-                        <p style="
-                            margin:0 0 8px 0;
-                        ">
-                            ${
-                                product.description ||
-                                "Formation professionnelle disponible."
-                            }
-                        </p>
-
-
-                        <strong>
-                            ${price} ${currency}
-                        </strong>
-
-
-                        ${getCommissionCardHtml(product)}
+                        <button
+                            class="btn-primary other-product-buy-btn"
+                            data-product-code="${product.product_code}"
+                        >
+                            Acheter
+                        </button>
 
                     </div>
-
-
-                    <button
-                        class="btn-primary other-product-buy-btn"
-                        data-product-code="${product.product_code}"
-                    >
-                        Acheter
-                    </button>
 
                 </div>
 
