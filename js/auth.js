@@ -520,26 +520,178 @@ setTimeout(() => {
 // ==========================================
 
 
-function showAuthMessage(element, text, type) {
 
-    if (!element) return;
+function initResetPassword() {
 
-    // Afficher le message
-    element.textContent = text;
-    element.className = "auth-message " + type;
+    const form = document.getElementById("resetPasswordForm");
 
-    // Attendre que le navigateur actualise l'affichage
-    requestAnimationFrame(() => {
+    if (!form) return;
 
-        // Faire défiler automatiquement jusqu'au message
-        element.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+    const message = document.getElementById("resetMessage");
+    const submitButton = form.querySelector('button[type="submit"]');
 
-        // Placer le focus sur la notification
-        element.setAttribute("tabindex", "-1");
-        element.focus({ preventScroll: true });
+    let recoverySessionReady = false;
+
+    form.style.display = "none";
+
+    function displayRecoveryError(text) {
+        showAuthMessage(message, text, "error");
+        form.style.display = "none";
+    }
+
+    // Vérifier si Supabase signale un problème dans le lien
+    const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(
+        window.location.hash.replace(/^#/, "")
+    );
+
+    const urlError =
+        urlParams.get("error_description") ||
+        hashParams.get("error_description");
+
+    if (urlError) {
+        displayRecoveryError(
+            "Le lien de réinitialisation est invalide ou expiré. Demandez un nouveau lien."
+        );
+        return;
+    }
+
+    // Surveiller la récupération du mot de passe
+    const { data: authListener } = sb.auth.onAuthStateChange(
+        async (event, session) => {
+
+            if (event === "PASSWORD_RECOVERY" && session) {
+                recoverySessionReady = true;
+                form.style.display = "flex";
+                showAuthMessage(
+                    message,
+                    "Vous pouvez maintenant choisir votre nouveau mot de passe.",
+                    "success"
+                );
+            }
+
+            if (event === "SIGNED_OUT") {
+                recoverySessionReady = false;
+            }
+        }
+    );
+
+    // Vérifier également si la session est déjà disponible
+    sb.auth.getSession().then(({ data, error }) => {
+
+        if (error) {
+            console.error("Erreur de session :", error);
+            displayRecoveryError(
+                "Impossible de vérifier votre lien. Demandez un nouveau lien."
+            );
+            return;
+        }
+
+        if (data.session) {
+            recoverySessionReady = true;
+            form.style.display = "flex";
+
+            showAuthMessage(
+                message,
+                "Vous pouvez maintenant choisir votre nouveau mot de passe.",
+                "success"
+            );
+        } else {
+            displayRecoveryError(
+                "Votre lien de réinitialisation est invalide ou expiré. Demandez-en un nouveau."
+            );
+        }
+
+    }).catch(error => {
+
+        console.error("Erreur de vérification :", error);
+
+        displayRecoveryError(
+            "Une erreur est survenue lors de la vérification du lien."
+        );
+
+    });
+
+    // Enregistrement du nouveau mot de passe
+    form.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        if (!recoverySessionReady) {
+            showAuthMessage(
+                message,
+                "Votre session de récupération n'est pas valide. Demandez un nouveau lien.",
+                "error"
+            );
+            return;
+        }
+
+        const password =
+            document.getElementById("newPassword").value;
+
+        const confirmation =
+            document.getElementById("confirmNewPassword").value;
+
+        if (password.length < 8) {
+            showAuthMessage(
+                message,
+                "Le mot de passe doit contenir au moins 8 caractères.",
+                "error"
+            );
+            return;
+        }
+
+        if (password !== confirmation) {
+            showAuthMessage(
+                message,
+                "Les deux mots de passe ne correspondent pas.",
+                "error"
+            );
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Enregistrement...";
+
+        try {
+
+            const { data, error } = await sb.auth.updateUser({
+                password: password
+            });
+
+            if (error) {
+                throw error;
+            }
+
+            showAuthMessage(
+                message,
+                "Votre mot de passe a été modifié avec succès ! Redirection vers votre espace personnel...",
+                "success"
+            );
+
+            // L'utilisateur conserve sa session
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 2000);
+
+        } catch (error) {
+
+            console.error(
+                "Erreur détaillée de modification du mot de passe :",
+                error
+            );
+
+            showAuthMessage(
+                message,
+                "Échec de la modification : " +
+                (error.message || "Erreur inconnue. Consultez la console."),
+                "error"
+            );
+
+            submitButton.disabled = false;
+            submitButton.textContent =
+                "Enregistrer le nouveau mot de passe";
+        }
 
     });
 
