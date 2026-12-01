@@ -519,15 +519,32 @@ setTimeout(() => {
 // MESSAGE DE RETOUR AUTHENTIFICATION
 // ==========================================
 
+
 function showAuthMessage(element, text, type) {
 
     if (!element) return;
 
+    // Afficher le message
     element.textContent = text;
-
     element.className = "auth-message " + type;
 
+    // Attendre que le navigateur actualise l'affichage
+    requestAnimationFrame(() => {
+
+        // Faire défiler automatiquement jusqu'au message
+        element.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        // Placer le focus sur la notification
+        element.setAttribute("tabindex", "-1");
+        element.focus({ preventScroll: true });
+
+    });
+
 }
+
 
 
 // ==========================================
