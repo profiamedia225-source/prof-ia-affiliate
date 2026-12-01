@@ -1,13 +1,93 @@
+
 /*
 ==========================================
 PROF IA MEDIA PARTNERS
-Version : 1.0
+Version : 1.1
 Fichier : dashboard.js
 Rôle : Tableau de bord
 ==========================================
 */
 
 document.addEventListener("DOMContentLoaded", initDashboard);
+
+
+// ==========================================
+// AFFICHAGE DES COMMISSIONS SUR LES CARTES
+// ==========================================
+
+function getCommissionPercent(value) {
+    const rate = Number(value);
+
+    if (!Number.isFinite(rate) || rate < 0) {
+        return 0;
+    }
+
+    // Accepte les deux formats possibles :
+    // 30 pour 30 % ou 0.30 pour 30 %.
+    return rate > 0 && rate <= 1
+        ? rate * 100
+        : rate;
+}
+
+
+function getCommissionCardHtml(product) {
+
+    const percent = getCommissionPercent(
+        product.commission_rate
+    );
+
+    const price = Number(product.price || 0);
+
+    const commissionAmount =
+        price * percent / 100;
+
+    const currency = product.currency || "XOF";
+
+    const formattedAmount =
+        commissionAmount.toLocaleString("fr-FR", {
+            maximumFractionDigits: 2
+        });
+
+    return `
+        <div class="product-commission-info" style="
+            display:flex;
+            flex-direction:column;
+            align-items:flex-start;
+            gap:4px;
+            margin:10px 0;
+        ">
+
+            <span style="
+                display:inline-block;
+                padding:6px 10px;
+                border-radius:20px;
+                background:#e8f8ef;
+                color:#12834e;
+                font-size:12px;
+                font-weight:700;
+            ">
+                Commission affilié :
+                ${percent.toLocaleString("fr-FR", {
+                    maximumFractionDigits: 2
+                })} %
+            </span>
+
+            <small style="
+                color:#64748b;
+                font-size:12px;
+            ">
+                Gain potentiel par vente :
+                ${formattedAmount} ${currency}
+            </small>
+
+        </div>
+    `;
+}
+
+
+// ==========================================
+// INITIALISATION DU DASHBOARD
+// ==========================================
 
 async function initDashboard() {
 
@@ -25,300 +105,406 @@ async function initDashboard() {
 
     const user = session.user;
 
+
     // ==========================================
-// VÉRIFICATION DES DROITS D'ACCÈS
-// ==========================================
-
-const {
-    data: accesses,
-    error: accessError
-} = await sb
-    .from("product_access")
-    .select("id, product_id, status")
-    .eq("user_id", user.id)
-    .eq("status", "active");
-
-if (accessError) {
-
-    console.error(
-        "Erreur vérification des accès :",
-        accessError
-    );
-
-    alert(
-        "Impossible de vérifier vos accès aux produits."
-    );
-
-    return;
-}
-
-// Aucun produit accessible : l'utilisateur reste sur le dashboard
-if (!accesses || accesses.length === 0) {
-    console.log("Aucune formation achetée pour le moment.");
-}
-
-console.log(
-    "✅ Accès produits :",
-    accesses
-);
-
-// ==========================================
-// CHARGEMENT DES PRODUITS ACCESSIBLES
-// ==========================================
-
-const productCodes = (accesses || []).map(
-    access => access.product_id
-);
-
-let accessibleProducts = [];
-
-if (productCodes.length > 0) {
+    // VÉRIFICATION DES DROITS D'ACCÈS
+    // ==========================================
 
     const {
-        data,
-        error: productsError
+        data: accesses,
+        error: accessError
     } = await sb
-        .from("products")
-        .select(`
-            id,
-            product_name,
-            product_code,
-            description,
-            price,
-            currency,
-            commission_rate,
-            systeme_course_url,
-            status
-        `)
-        .in("product_code", productCodes)
-        .eq("status", true);
+        .from("product_access")
+        .select("id, product_id, status")
+        .eq("user_id", user.id)
+        .eq("status", "active");
 
-    if (productsError) {
+
+    if (accessError) {
+
         console.error(
-            "Erreur chargement produits :",
-            productsError
+            "Erreur vérification des accès :",
+            accessError
         );
 
-        alert("Impossible de charger vos produits.");
+        alert(
+            "Impossible de vérifier vos accès aux produits."
+        );
+
         return;
+
     }
 
-    accessibleProducts = data || [];
-}
 
-console.log(
-    "✅ Produits accessibles :",
-    accessibleProducts
-);
+    if (!accesses || accesses.length === 0) {
 
-// ==========================================
-// AFFICHAGE DES PRODUITS ACCESSIBLES
-// ==========================================
+        console.log(
+            "Aucune formation achetée pour le moment."
+        );
 
-const trainingContainer =
-    document.getElementById(
-        "trainingAccessContainer"
+    }
+
+
+    console.log(
+        "✅ Accès produits :",
+        accesses
     );
 
-if (!trainingContainer) {
 
-    console.error(
-        "Conteneur des formations introuvable."
+    // ==========================================
+    // CHARGEMENT DES PRODUITS ACCESSIBLES
+    // ==========================================
+
+    const productCodes = (accesses || []).map(
+        access => access.product_id
     );
 
-    return;
-}
-
-trainingContainer.innerHTML = "";
-
-accessibleProducts.forEach(product => {
-
-    const card =
-        document.createElement("div");
-
-    card.className = "quick-card";
-
-    card.innerHTML = `
-        <div class="quick-icon">🎓</div>
-
-        <h3>
-            ${product.product_name}
-        </h3>
-
-        <p>
-            🟢 Accès actif
-        </p>
-
-        <button
-            class="btn-primary training-access-btn"
-            data-product-code="${product.product_code}"
-        >
-            Accéder à la formation
-        </button>
-    `;
-
-    trainingContainer.appendChild(card);
-
-});
+    let accessibleProducts = [];
 
 
-// ==========================================
-// ACCÈS AUX FORMATIONS PROF IA MEDIA
-// ==========================================
+    if (productCodes.length > 0) {
 
-document
-    .querySelectorAll(".training-access-btn")
-    .forEach(button => {
+        const {
+            data,
+            error: productsError
+        } = await sb
+            .from("products")
+            .select(`
+                id,
+                product_name,
+                product_code,
+                description,
+                price,
+                currency,
+                commission_rate,
+                systeme_course_url,
+                status
+            `)
+            .in("product_code", productCodes)
+            .eq("status", true);
 
-        button.addEventListener("click", () => {
 
-            const productCode = button.dataset.productCode;
+        if (productsError) {
 
-            if (!productCode) {
-                alert("Formation non identifiée.");
-                return;
-            }
-
-            const product = accessibleProducts.find(
-                item => item.product_code === productCode
+            console.error(
+                "Erreur chargement produits :",
+                productsError
             );
 
-            if (!product) {
-                alert("Vous ne possédez pas cette formation.");
-                return;
-            }
+            alert(
+                "Impossible de charger vos produits."
+            );
 
-            // Ouverture de notre espace de formation
-            window.location.href =
-                "formation.html?product=" +
-                encodeURIComponent(product.product_code);
+            return;
 
-        });
+        }
+
+
+        accessibleProducts = data || [];
+
+    }
+
+
+    console.log(
+        "✅ Produits accessibles :",
+        accessibleProducts
+    );
+
+
+    // ==========================================
+    // AFFICHAGE DES PRODUITS ACCESSIBLES
+    // ==========================================
+
+    const trainingContainer =
+        document.getElementById(
+            "trainingAccessContainer"
+        );
+
+
+    if (!trainingContainer) {
+
+        console.error(
+            "Conteneur des formations introuvable."
+        );
+
+        return;
+
+    }
+
+
+    trainingContainer.innerHTML = "";
+
+
+    accessibleProducts.forEach(product => {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "quick-card";
+
+
+        card.innerHTML = `
+
+            <div class="quick-icon">
+                🎓
+            </div>
+
+            <h3>
+                ${product.product_name}
+            </h3>
+
+            <p>
+                🟢 Accès actif
+            </p>
+
+            ${getCommissionCardHtml(product)}
+
+            <button
+                class="btn-primary training-access-btn"
+                data-product-code="${product.product_code}"
+            >
+                Accéder à la formation
+            </button>
+
+        `;
+
+
+        trainingContainer.appendChild(card);
 
     });
 
 
-    // Charger le profil
-    const { data: profile, error } = await sb
+    // ==========================================
+    // ACCÈS AUX FORMATIONS PROF IA MEDIA
+    // ==========================================
+
+    document
+        .querySelectorAll(".training-access-btn")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const productCode =
+                    button.dataset.productCode;
+
+
+                if (!productCode) {
+
+                    alert(
+                        "Formation non identifiée."
+                    );
+
+                    return;
+
+                }
+
+
+                const product =
+                    accessibleProducts.find(
+                        item =>
+                            item.product_code === productCode
+                    );
+
+
+                if (!product) {
+
+                    alert(
+                        "Vous ne possédez pas cette formation."
+                    );
+
+                    return;
+
+                }
+
+
+                // Ouverture de notre espace de formation
+                window.location.href =
+                    "formation.html?product=" +
+                    encodeURIComponent(
+                        product.product_code
+                    );
+
+            });
+
+        });
+
+
+    // ==========================================
+    // CHARGEMENT DU PROFIL
+    // ==========================================
+
+    const {
+        data: profile,
+        error
+    } = await sb
         .from("profiles")
         .select("*")
         .eq("id", user.id)
         .single();
 
+
     if (error) {
 
-    console.error(error);
+        console.error(error);
 
-    alert(JSON.stringify(error, null, 2));
+        alert(
+            JSON.stringify(error, null, 2)
+        );
 
-    return;
+        return;
 
-}
+    }
+
 
     displayProfile(profile);
 
 }
 
+
+// ==========================================
+// AFFICHAGE DU PROFIL
+// ==========================================
+
 function displayProfile(profile) {
 
     // Nom en MAJUSCULES
-    const fullName = (profile.fullname || "").toUpperCase();
+    const fullName =
+        (profile.fullname || "").toUpperCase();
+
 
     // En-tête
-    document.getElementById("welcome").textContent = fullName;
+    document.getElementById("welcome").textContent =
+        fullName;
+
 
     // Informations du profil
-    document.getElementById("fullname").textContent = fullName;
+    document.getElementById("fullname").textContent =
+        fullName;
+
 
     document.getElementById("email").textContent =
         profile.email || "-";
 
+
     document.getElementById("phone").textContent =
         profile.phone || "-";
+
 
     document.getElementById("country").textContent =
         profile.country || "-";
 
+
     document.getElementById("affiliateCode").textContent =
         profile.affiliate_code || "-";
+
 
     // Lien d'affiliation
     document.getElementById("affiliateLink").value =
         APP_URL + "/?ref=" + profile.affiliate_code;
 
-        document.getElementById("greeting").textContent =
-    "Bonjour 👋";
 
-    document.getElementById("qrcode").innerHTML="";
+    document.getElementById("greeting").textContent =
+        "Bonjour 👋";
 
-new QRCode(document.getElementById("qrcode"),{
 
-text:APP_URL+"/?ref="+profile.affiliate_code,
+    // QR Code
+    document.getElementById("qrcode").innerHTML = "";
 
-width:170,
 
-height:170
+    new QRCode(
+        document.getElementById("qrcode"),
+        {
+            text: APP_URL + "/?ref=" + profile.affiliate_code,
+            width: 170,
+            height: 170
+        }
+    );
 
-});
-const options={
 
-weekday:"long",
+    // Date du jour
+    const options = {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    };
 
-day:"numeric",
 
-month:"long",
+    document.getElementById("todayDate").textContent =
+        new Date().toLocaleDateString(
+            "fr-FR",
+            options
+        );
 
-year:"numeric"
 
-};
+    loadDashboardStats();
 
-document.getElementById("todayDate").textContent =
-new Date().toLocaleDateString("fr-FR", options);
+    loadOtherProducts();
 
-loadDashboardStats();
-loadOtherProducts();
 }
+
+
+// ==========================================
+// STATISTIQUES DU DASHBOARD
+// ==========================================
+
 async function loadDashboardStats() {
 
     const {
         data: { session }
     } = await sb.auth.getSession();
 
+
     if (!session) return;
 
-    const { data, error } = await sb.functions.invoke(
+
+    const {
+        data,
+        error
+    } = await sb.functions.invoke(
         "dashboard-stats",
         {
             headers: {
-                Authorization: `Bearer ${session.access_token}`
+                Authorization:
+                    `Bearer ${session.access_token}`
             }
         }
     );
 
+
     if (error) {
 
         console.error(error);
+
         return;
 
     }
 
+
     document.getElementById("referralCount").textContent =
         data.referrals;
 
-    document.getElementById("commissionAmount").textContent =
-        Number(data.availableBalance).toLocaleString("fr-FR") + " FCFA";
 
-document.getElementById("pendingWithdrawalAmount").textContent =
-    Number(data.pendingWithdrawals).toLocaleString("fr-FR") + " FCFA";
+    document.getElementById("commissionAmount").textContent =
+        Number(data.availableBalance)
+            .toLocaleString("fr-FR") + " FCFA";
+
+
+    document.getElementById("pendingWithdrawalAmount").textContent =
+        Number(data.pendingWithdrawals)
+            .toLocaleString("fr-FR") + " FCFA";
+
 
     document.getElementById("salesCount").textContent =
         data.sales;
 
-    // En attendant la gestion des retraits
+
     document.getElementById("withdrawAmount").textContent =
-    Number(data.totalWithdrawals).toLocaleString("fr-FR") + " FCFA";
+        Number(data.totalWithdrawals)
+            .toLocaleString("fr-FR") + " FCFA";
 
 }
+
 
 // ==========================================
 // AUTRES FORMATIONS
@@ -327,18 +513,26 @@ document.getElementById("pendingWithdrawalAmount").textContent =
 async function loadOtherProducts() {
 
     const container =
-        document.getElementById("otherProductsContainer");
+        document.getElementById(
+            "otherProductsContainer"
+        );
+
 
     if (!container) {
+
         console.error(
             "Conteneur Autres formations introuvable."
         );
+
         return;
+
     }
+
 
     container.innerHTML = `
         <p>Chargement des formations...</p>
     `;
+
 
     try {
 
@@ -351,6 +545,7 @@ async function loadOtherProducts() {
             error: sessionError
         } = await sb.auth.getSession();
 
+
         if (sessionError || !session) {
 
             console.error(
@@ -359,9 +554,12 @@ async function loadOtherProducts() {
             );
 
             return;
+
         }
 
+
         const user = session.user;
+
 
         // ======================================
         // 2. RÉCUPÉRER LES ACCÈS DU CLIENT
@@ -376,12 +574,14 @@ async function loadOtherProducts() {
             .eq("user_id", user.id)
             .eq("status", "active");
 
+
         if (accessError) {
 
             console.error(
                 "Erreur récupération des accès :",
                 accessError
             );
+
 
             container.innerHTML = `
                 <p>
@@ -390,7 +590,9 @@ async function loadOtherProducts() {
             `;
 
             return;
+
         }
+
 
         // Codes des produits déjà achetés
         const ownedProducts =
@@ -398,10 +600,12 @@ async function loadOtherProducts() {
                 access => access.product_id
             );
 
+
         console.log(
             "✅ Produits déjà possédés :",
             ownedProducts
         );
+
 
         // ======================================
         // 3. RÉCUPÉRER TOUS LES PRODUITS ACTIFS
@@ -427,12 +631,14 @@ async function loadOtherProducts() {
                 ascending: true
             });
 
+
         if (productsError) {
 
             console.error(
                 "Erreur récupération des produits :",
                 productsError
             );
+
 
             container.innerHTML = `
                 <p>
@@ -441,12 +647,15 @@ async function loadOtherProducts() {
             `;
 
             return;
+
         }
+
 
         console.log(
             "✅ Produits actifs :",
             products
         );
+
 
         // ======================================
         // 4. RETIRER LES PRODUITS DÉJÀ ACHETÉS
@@ -460,10 +669,12 @@ async function loadOtherProducts() {
                     )
             );
 
+
         console.log(
             "🛒 Autres formations :",
             otherProducts
         );
+
 
         // ======================================
         // 5. AUCUNE AUTRE FORMATION
@@ -473,19 +684,23 @@ async function loadOtherProducts() {
 
             container.innerHTML = `
                 <div style="
-                    padding: 20px;
-                    text-align: center;
-                    border-radius: 12px;
-                    background: #f5f5f5;
+                    padding:20px;
+                    text-align:center;
+                    border-radius:12px;
+                    background:#f5f5f5;
                 ">
+
                     <p>
                         🎉 Vous avez accès à toutes nos formations disponibles.
                     </p>
+
                 </div>
             `;
 
             return;
+
         }
+
 
         // ======================================
         // 6. AFFICHER LES AUTRES FORMATIONS
@@ -493,51 +708,63 @@ async function loadOtherProducts() {
 
         container.innerHTML = "";
 
+
         otherProducts.forEach(product => {
 
             const card =
                 document.createElement("div");
 
+
             card.style.marginBottom = "15px";
+
             card.style.padding = "20px";
+
             card.style.borderRadius = "12px";
+
             card.style.background = "#f8f8f8";
-            card.style.border = "1px solid #e5e5e5";
+
+            card.style.border =
+                "1px solid #e5e5e5";
+
 
             const price =
                 Number(product.price || 0)
                     .toLocaleString("fr-FR");
 
+
             const currency =
                 product.currency || "XOF";
+
 
             card.innerHTML = `
 
                 <div style="
-                    display: flex;
-                    align-items: center;
-                    gap: 15px;
-                    flex-wrap: wrap;
-                    justify-content: space-between;
+                    display:flex;
+                    align-items:center;
+                    gap:15px;
+                    flex-wrap:wrap;
+                    justify-content:space-between;
                 ">
 
-                    <div style="flex: 1;">
+                    <div style="flex:1;">
 
                         <div style="
-                            font-size: 30px;
-                            margin-bottom: 5px;
+                            font-size:30px;
+                            margin-bottom:5px;
                         ">
                             🎓
                         </div>
 
+
                         <h3 style="
-                            margin: 0 0 8px 0;
+                            margin:0 0 8px 0;
                         ">
                             ${product.product_name}
                         </h3>
 
+
                         <p style="
-                            margin: 0 0 8px 0;
+                            margin:0 0 8px 0;
                         ">
                             ${
                                 product.description ||
@@ -545,11 +772,16 @@ async function loadOtherProducts() {
                             }
                         </p>
 
+
                         <strong>
                             ${price} ${currency}
                         </strong>
 
+
+                        ${getCommissionCardHtml(product)}
+
                     </div>
+
 
                     <button
                         class="btn-primary other-product-buy-btn"
@@ -559,11 +791,14 @@ async function loadOtherProducts() {
                     </button>
 
                 </div>
+
             `;
+
 
             container.appendChild(card);
 
         });
+
 
         // ======================================
         // 7. BOUTONS ACHETER
@@ -580,6 +815,7 @@ async function loadOtherProducts() {
                         const productCode =
                             button.dataset.productCode;
 
+
                         if (!productCode) {
 
                             alert(
@@ -587,12 +823,15 @@ async function loadOtherProducts() {
                             );
 
                             return;
+
                         }
+
 
                         console.log(
                             "🛒 Achat du produit :",
                             productCode
                         );
+
 
                         window.location.href =
                             "payment.html?product=" +
@@ -605,12 +844,14 @@ async function loadOtherProducts() {
 
             });
 
+
     } catch (error) {
 
         console.error(
             "Erreur Autres formations :",
             error
         );
+
 
         container.innerHTML = `
             <p>
