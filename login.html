@@ -172,29 +172,33 @@
             text-decoration: underline;
         }
 
+        /* Notification de récupération du mot de passe */
+
         .auth-message {
             display: none;
-            margin: 12px 0 0;
-            padding: 11px 13px;
-            border-radius: 10px;
-            font-size: 13px;
-            line-height: 1.5;
+            width: 100%;
+            margin: 15px 0;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.7;
             text-align: left;
+            white-space: pre-line;
             overflow-wrap: anywhere;
         }
 
         .auth-message.success {
             display: block;
-            color: #b9ffd9;
-            background: rgba(0, 230, 118, .12);
-            border: 1px solid rgba(0, 230, 118, .28);
+            background: rgba(0, 230, 118, 0.12);
+            border: 1px solid #00e676;
+            color: #ffffff;
         }
 
         .auth-message.error {
             display: block;
-            color: #ffd1d1;
-            background: rgba(255, 70, 70, .12);
-            border: 1px solid rgba(255, 90, 90, .28);
+            background: rgba(255, 70, 70, 0.12);
+            border: 1px solid #ff5555;
+            color: #ffffff;
         }
 
         .login-link {
@@ -223,6 +227,7 @@
         }
 
         /* Tablettes */
+
         @media (max-width: 768px) {
             .login-page {
                 padding: 28px 20px;
@@ -234,6 +239,7 @@
         }
 
         /* Téléphones */
+
         @media (max-width: 480px) {
             .login-page {
                 min-height: 100svh;
@@ -292,6 +298,7 @@
         }
 
         /* Très petits téléphones */
+
         @media (max-width: 360px) {
             .login-page {
                 padding: 16px 11px;
@@ -306,7 +313,8 @@
             }
         }
 
-        /* Réduction des animations si demandée par l'appareil */
+        /* Réduction des animations */
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -315,32 +323,6 @@
                 animation-duration: .01ms !important;
             }
         }
-
-
-.auth-message {
-    display: none;
-    width: 100%;
-    margin: 15px 0;
-    padding: 15px;
-    border-radius: 12px;
-    font-size: 14px;
-    line-height: 1.6;
-    text-align: left;
-}
-
-.auth-message.success {
-    display: block;
-    background: rgba(0, 230, 118, 0.12);
-    border: 1px solid #00e676;
-    color: #ffffff;
-}
-
-.auth-message.error {
-    display: block;
-    background: rgba(255, 70, 70, 0.12);
-    border: 1px solid #ff5555;
-    color: #ffffff;
-}
 
     </style>
 </head>
@@ -384,7 +366,11 @@
                     required
                 >
 
-                <a href="#" id="forgotPasswordLink" class="forgot-password">
+                <a
+                    href="#"
+                    id="forgotPasswordLink"
+                    class="forgot-password"
+                >
                     Mot de passe oublié ?
                 </a>
 
@@ -397,20 +383,14 @@
 
             </form>
 
+            <!-- Une seule zone de notification -->
 
-<a href="#" id="forgotPasswordLink" class="forgot-password">
-    Mot de passe oublié ?
-</a>
-
-<div
-    id="authMessage"
-    class="auth-message"
-    role="status"
-    aria-live="polite"
-></div>
-
-
-            <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+            <div
+                id="authMessage"
+                class="auth-message"
+                role="status"
+                aria-live="polite"
+            ></div>
 
             <p class="login-link">
                 Pas encore inscrit ?
@@ -426,6 +406,8 @@
         </section>
 
     </main>
+
+    <!-- Scripts de l'application -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/config.js"></script>
