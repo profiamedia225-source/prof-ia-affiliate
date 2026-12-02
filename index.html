@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -186,6 +187,8 @@ img {
     height: 190px;
     overflow: hidden;
     background: linear-gradient(135deg,#123c3a,#17304c);
+    display: grid;
+    place-items: center;
 }
 
 .pim-course-image img {
@@ -193,6 +196,14 @@ img {
     height: 100%;
     object-fit: cover;
     display: block;
+}
+
+.pim-course-image-fallback {
+    display: grid;
+    place-items: center;
+    color: #d5e7f4;
+    text-align: center;
+    font-size: 45px;
 }
 
 .image-placeholder {
@@ -239,8 +250,29 @@ img {
     width: 100%;
 }
 
+.pim-course-price {
+    margin-top: auto !important;
+    color: white !important;
+}
+
+.pim-course-price strong {
+    color: var(--green);
+    font-size: 18px;
+}
+
 .pim-featured {
     border-color: rgba(25,216,121,.65);
+}
+
+.pim-courses-loading,
+.pim-courses-message {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 12px;
+    line-height: 1.6;
 }
 
 /* COMMENT ÇA MARCHE */
@@ -701,7 +733,7 @@ img {
 
 <main>
 
-    <!-- FORMATIONS -->
+    <!-- FORMATIONS DYNAMIQUES -->
     <section class="pim-section" id="formations">
 
         <div class="pim-container">
@@ -712,108 +744,15 @@ img {
                 <p>Développez vos compétences et passez à l'action.</p>
             </div>
 
-            <div class="pim-courses">
+            <!-- Les formations sont chargées automatiquement depuis Supabase -->
+            <div class="pim-courses" id="coursesContainer">
 
-                <!-- FORMATION 1 -->
-                <article class="pim-course pim-featured">
-
-                    <div class="pim-course-image">
-                        <img
-                            src="images/formation-creation-ia.jpg"
-                            alt="Formation Créateur de contenu IA"
-                            onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-                        >
-
-                        <div class="image-placeholder">
-                            Insérer l'image ici<br>
-                            images/formation-creation-ia.jpg
-                        </div>
-                    </div>
-
-                    <div class="pim-course-body">
-                        <span class="pim-course-label">Formation vedette</span>
-
-                        <h3>Créateur de contenu IA de A à Z</h3>
-
-                        <p>
-                            Apprenez à créer des images, des vidéos et des contenus
-                            avec l'intelligence artificielle.
-                        </p>
-
-                        <a class="pim-btn" href="register.html?product=formation_complete">
-                            Découvrir la formation
-                        </a>
-                    </div>
-
-                </article>
-
-                <!-- FORMATION 2 -->
-                <article class="pim-course">
-
-                    <div class="pim-course-image">
-                        <img
-                            src="images/formation-montage-video.jpg"
-                            alt="Formation montage vidéo"
-                            onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-                        >
-
-                        <div class="image-placeholder">
-                            Insérer l'image ici<br>
-                            images/formation-montage-video.jpg
-                        </div>
-                    </div>
-
-                    <div class="pim-course-body">
-                        <span class="pim-course-label">Création audiovisuelle</span>
-
-                        <h3>Montage vidéo</h3>
-
-                        <p>
-                            Développez vos compétences en montage et réalisez
-                            des vidéos de qualité.
-                        </p>
-
-                        <a class="pim-btn" href="register.html?product=PIMF02">
-                            Découvrir la formation
-                        </a>
-                    </div>
-
-                </article>
-
-                <!-- FORMATION 3 -->
-                <article class="pim-course">
-
-                    <div class="pim-course-image">
-                        <img
-                            src="images/formation-developpement-ia.jpg"
-                            alt="Formation développement d'applications et IA"
-                            onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-                        >
-
-                        <div class="image-placeholder">
-                            Insérer l'image ici<br>
-                            images/formation-developpement-ia.jpg
-                        </div>
-                    </div>
-
-                    <div class="pim-course-body">
-                        <span class="pim-course-label">Technologie & IA</span>
-
-                        <h3>Développement d'applications et IA</h3>
-
-                        <p>
-                            Initiez-vous à la conception d'applications et aux
-                            possibilités de l'intelligence artificielle.
-                        </p>
-
-                        <a class="pim-btn" href="register.html?product=PIMF03">
-                            Découvrir la formation
-                        </a>
-                    </div>
-
-                </article>
+                <p class="pim-courses-loading">
+                    Chargement des formations...
+                </p>
 
             </div>
+
         </div>
     </section>
 
@@ -1009,7 +948,7 @@ img {
     </div>
 </footer>
 
-<!-- SCRIPTS EXISTANTS DU PROJET CONSERVÉS -->
+<!-- SCRIPTS DU PROJET -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/referral.js"></script>
@@ -1020,6 +959,222 @@ img {
 if (typeof registerClick === "function") {
     registerClick();
 }
+</script>
+
+<!-- CHARGEMENT AUTOMATIQUE DES PRODUITS SUPABASE -->
+<script>
+(function () {
+
+    // Images conservées pour les trois formations existantes.
+    // Les nouveaux produits utilisent une illustration générique.
+    const imageByProductCode = {
+        formation_complete: "images/formation-creation-ia.jpg",
+        PIMF02: "images/formation-montage-video.jpg",
+        PIMF03: "images/formation-developpement-ia.jpg"
+    };
+
+    // Protection des textes affichés dans le HTML.
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[char];
+        });
+    }
+
+    // Formatage du prix.
+    function formatPrice(price, currency) {
+        const amount = Number(price || 0);
+
+        const formatted = amount.toLocaleString("fr-FR", {
+            maximumFractionDigits: 2
+        });
+
+        return formatted + " " + escapeHtml(currency || "XOF");
+    }
+
+    // Création d'une carte produit.
+    function createProductCard(product, index) {
+
+        const code = String(product.product_code || "");
+
+        const name = escapeHtml(
+            product.product_name || "Formation"
+        );
+
+        const description = escapeHtml(
+            product.description ||
+            "Découvrez cette formation professionnelle."
+        );
+
+        const image = imageByProductCode[code];
+
+        // Conservation du parcours d'inscription existant.
+        const productUrl =
+            "register.html?product=" + encodeURIComponent(code);
+
+        let imageHtml;
+
+        if (image) {
+
+            imageHtml = `
+                <img
+                    src="${image}"
+                    alt="${name}"
+                    loading="lazy"
+                    onerror="
+                        this.style.display='none';
+                        this.parentElement.classList.add('pim-course-image-fallback');
+                        this.parentElement.innerHTML='🎓';
+                    "
+                >
+            `;
+
+        } else {
+
+            imageHtml = `
+                <div class="pim-course-image-fallback">
+                    🎓
+                </div>
+            `;
+
+        }
+
+        return `
+            <article class="pim-course ${index === 0 ? "pim-featured" : ""}">
+
+                <div class="pim-course-image">
+                    ${imageHtml}
+                </div>
+
+                <div class="pim-course-body">
+
+                    <span class="pim-course-label">
+                        Formation PROF IA MEDIA
+                    </span>
+
+                    <h3>${name}</h3>
+
+                    <p>${description}</p>
+
+                    <p class="pim-course-price">
+                        <strong>
+                            ${formatPrice(product.price, product.currency)}
+                        </strong>
+                    </p>
+
+                    <a class="pim-btn" href="${productUrl}">
+                        Découvrir la formation
+                    </a>
+
+                </div>
+
+            </article>
+        `;
+    }
+
+    // Récupération de tous les produits actifs.
+    async function loadActiveProducts() {
+
+        const container =
+            document.getElementById("coursesContainer");
+
+        if (!container) {
+            console.error(
+                "Conteneur des formations introuvable."
+            );
+            return;
+        }
+
+        try {
+
+            // Vérifier que Supabase est initialisé.
+            if (typeof sb === "undefined" || !sb) {
+
+                throw new Error(
+                    "Le client Supabase (sb) n'est pas initialisé. Vérifiez js/config.js."
+                );
+
+            }
+
+            // Requête Supabase.
+            const {
+                data: products,
+                error
+            } = await sb
+                .from("products")
+                .select(`
+                    id,
+                    product_name,
+                    product_code,
+                    description,
+                    price,
+                    currency,
+                    commission_rate,
+                    status
+                `)
+                .eq("status", true)
+                .order("id", {
+                    ascending: true
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            // Aucun produit actif.
+            if (!products || products.length === 0) {
+
+                container.innerHTML = `
+                    <p class="pim-courses-message">
+                        Aucune formation n'est actuellement disponible.
+                    </p>
+                `;
+
+                return;
+            }
+
+            // Afficher toutes les formations actives.
+            container.innerHTML = products
+                .map(function (product, index) {
+                    return createProductCard(product, index);
+                })
+                .join("");
+
+            console.log(
+                "Formations chargées depuis Supabase :",
+                products
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Erreur de chargement des formations :",
+                error
+            );
+
+            container.innerHTML = `
+                <p class="pim-courses-message">
+                    Impossible de charger les formations pour le moment.
+                    Veuillez réessayer plus tard.
+                </p>
+            `;
+
+        }
+
+    }
+
+    // Attendre le chargement du document.
+    document.addEventListener(
+        "DOMContentLoaded",
+        loadActiveProducts
+    );
+
+})();
 </script>
 
 </body>
