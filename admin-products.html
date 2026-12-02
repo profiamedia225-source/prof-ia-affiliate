@@ -1,11 +1,9 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Administration - Gestion des Produits</title>
 
     <link rel="stylesheet" href="css/layout.css">
@@ -19,6 +17,37 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        .product-image-upload {
+            margin-top: 12px;
+            padding: 16px;
+            border: 1px dashed #9ca3af;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .product-image-upload input {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .product-image-preview {
+            display: none;
+            width: 100%;
+            max-width: 320px;
+            max-height: 190px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 15px auto 0;
+        }
+
+        .product-image-help {
+            font-size: 12px;
+            color: #777;
+            margin-top: 8px;
+        }
+    </style>
 </head>
 
 <body>
@@ -31,30 +60,17 @@
 
         <section class="profile-section">
 
-            <!-- EN-TÊTE -->
             <div class="page-header">
-
                 <div>
                     <h1>📦 Gestion des Produits</h1>
-
-                    <p>
-                        Gérez les produits vendus sur
-                        PROF IA MEDIA PARTNERS.
-                    </p>
+                    <p>Gérez les produits vendus sur PROF IA MEDIA PARTNERS.</p>
                 </div>
 
-                <button
-                    id="btnNewProduct"
-                    class="btn-primary"
-                    type="button">
-
+                <button id="btnNewProduct" class="btn-primary" type="button">
                     ➕ Nouveau produit
-
                 </button>
-
             </div>
 
-            <!-- STATISTIQUES -->
             <div class="profile-grid product-stats-grid">
 
                 <div class="settings-card">
@@ -79,9 +95,7 @@
 
             </div>
 
-            <!-- RECHERCHE ET FILTRES -->
             <div class="settings-card product-filters-card">
-
                 <div class="profile-grid product-filters-grid">
 
                     <div>
@@ -93,36 +107,20 @@
                     </div>
 
                     <div>
-                        <select
-                            id="statusFilter"
-                            class="settings-input">
-
-                            <option value="all">
-                                Tous les produits
-                            </option>
-
-                            <option value="true">
-                                Produits actifs
-                            </option>
-
-                            <option value="false">
-                                Produits inactifs
-                            </option>
-
+                        <select id="statusFilter" class="settings-input">
+                            <option value="all">Tous les produits</option>
+                            <option value="true">Produits actifs</option>
+                            <option value="false">Produits inactifs</option>
                         </select>
                     </div>
 
                 </div>
-
             </div>
 
-            <!-- TABLEAU DES PRODUITS -->
             <div class="settings-card products-table-card">
-
                 <div class="table-responsive">
 
                     <table class="table">
-
                         <thead>
                             <tr>
                                 <th>Produit</th>
@@ -136,33 +134,20 @@
                         </thead>
 
                         <tbody id="productsTableBody">
-
                             <tr>
-                                <td colspan="7"
-                                    style="text-align:center;padding:40px;">
-
-                                    Aucun produit disponible.
-
+                                <td colspan="7" style="text-align:center;padding:40px;">
+                                    Chargement des produits...
                                 </td>
                             </tr>
-
                         </tbody>
-
                     </table>
 
                 </div>
-
             </div>
 
-            <!-- PAGINATION -->
             <div class="products-pagination">
-
-                <span id="paginationInfo">
-                    0 produit
-                </span>
-
+                <span id="paginationInfo">0 produit</span>
                 <div id="pagination"></div>
-
             </div>
 
         </section>
@@ -173,27 +158,17 @@
             <div class="modal-content product-modal">
 
                 <div class="modal-header">
+                    <h2 id="modalTitle">Nouveau produit</h2>
 
-                    <h2 id="modalTitle">
-                        Nouveau produit
-                    </h2>
-
-                    <button
-                        id="closeProductModal"
-                        class="close-btn"
-                        type="button">
-
+                    <button id="closeProductModal" class="close-btn" type="button">
                         ✕
-
                     </button>
-
                 </div>
 
                 <form id="productForm">
 
-                    <input
-                        type="hidden"
-                        id="productId">
+                    <input type="hidden" id="productId">
+                    <input type="hidden" id="currentImageUrl">
 
                     <div class="form-body">
 
@@ -205,45 +180,58 @@
                                 <h3>📦 Informations générales</h3>
 
                                 <div class="form-group">
-
-                                    <label for="productName">
-                                        Nom du produit
-                                    </label>
-
+                                    <label for="productName">Nom du produit</label>
                                     <input
                                         id="productName"
                                         type="text"
                                         class="settings-input"
                                         placeholder="Ex : Formation IA de A à Z"
                                         required>
-
                                 </div>
 
                                 <div class="form-group">
-
-                                    <label for="productCode">
-                                        Code produit
-                                    </label>
-
+                                    <label for="productCode">Code produit</label>
                                     <input
                                         id="productCode"
                                         type="text"
                                         class="settings-input"
                                         placeholder="Ex : FIA001">
-
                                 </div>
 
                                 <div class="form-group">
-
-                                    <label for="description">
-                                        Description
-                                    </label>
-
+                                    <label for="description">Description</label>
                                     <textarea
                                         id="description"
                                         class="settings-input"
                                         rows="5"
                                         placeholder="Décrivez votre produit..."></textarea>
+                                </div>
+
+                                <!-- NOUVELLE IMAGE DU PRODUIT -->
+                                <div class="form-group">
+
+                                    <label for="productImage">
+                                        🖼️ Image du produit
+                                    </label>
+
+                                    <div class="product-image-upload">
+
+                                        <input
+                                            id="productImage"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp">
+
+                                        <img
+                                            id="productImagePreview"
+                                            class="product-image-preview"
+                                            alt="Aperçu de l'image du produit">
+
+                                        <p id="imagePreviewMessage" class="product-image-help">
+                                            Sélectionnez une image JPG, PNG ou WEBP.
+                                            Taille maximale : 5 Mo.
+                                        </p>
+
+                                    </div>
 
                                 </div>
 
@@ -257,51 +245,34 @@
                                 <div class="form-row">
 
                                     <div class="form-group">
-
-                                        <label for="productPrice">
-                                            Prix
-                                        </label>
-
+                                        <label for="productPrice">Prix</label>
                                         <input
                                             id="productPrice"
                                             type="number"
                                             class="settings-input"
+                                            min="0"
                                             required>
-
                                     </div>
 
                                     <div class="form-group">
-
-                                        <label for="currency">
-                                            Devise
-                                        </label>
-
-                                        <select
-                                            id="currency"
-                                            class="settings-input">
-
+                                        <label for="currency">Devise</label>
+                                        <select id="currency" class="settings-input">
                                             <option value="XOF">XOF</option>
                                             <option value="EUR">EUR</option>
                                             <option value="USD">USD</option>
-
                                         </select>
-
                                     </div>
 
                                 </div>
 
                                 <div class="form-group">
-
-                                    <label for="commissionRate">
-                                        Commission (%)
-                                    </label>
-
+                                    <label for="commissionRate">Commission (%)</label>
                                     <input
                                         id="commissionRate"
                                         type="number"
                                         class="settings-input"
+                                        min="0"
                                         required>
-
                                 </div>
 
                             </div>
@@ -312,7 +283,6 @@
                                 <h3>🔗 Accès</h3>
 
                                 <div class="form-group">
-
                                     <label for="courseUrl">
                                         URL du cours Système.io
                                     </label>
@@ -322,7 +292,6 @@
                                         type="url"
                                         class="settings-input"
                                         placeholder="https://...">
-
                                 </div>
 
                             </div>
@@ -333,113 +302,74 @@
                                 <h3>⚙️ Paramètres</h3>
 
                                 <label class="checkbox">
-
                                     <input
                                         type="checkbox"
                                         id="productStatus"
                                         checked>
-
                                     Produit actif
-
                                 </label>
 
                             </div>
 
                         </div>
-
                     </div>
 
-                    <!-- ACTIONS DU FORMULAIRE -->
                     <div class="modal-footer">
 
                         <button
                             type="button"
                             id="cancelProduct"
                             class="btn-secondary">
-
                             Annuler
-
                         </button>
 
                         <button
                             type="submit"
                             id="saveProduct"
                             class="btn-primary">
-
                             💾 Enregistrer
-
                         </button>
 
                     </div>
 
                 </form>
-
             </div>
-
         </div>
 
     </main>
 
-    <!-- MODALE DE CONFIRMATION DE SUPPRESSION -->
-    <div
-        id="deleteProductModal"
-        class="modal">
+    <!-- MODALE SUPPRESSION -->
+    <div id="deleteProductModal" class="modal">
 
-        <div
-            class="modal-content"
-            style="max-width:500px;">
+        <div class="modal-content" style="max-width:500px;">
 
             <div class="modal-header">
-
                 <h2>⚠️ Confirmation</h2>
 
-                <button
-                    id="closeDeleteModal"
-                    class="close-btn"
-                    type="button">
-
+                <button id="closeDeleteModal" class="close-btn" type="button">
                     ✕
-
                 </button>
-
             </div>
 
             <p
                 id="deleteProductMessage"
-                style="
-                    margin:25px 0;
-                    font-size:16px;
-                    line-height:1.6;
-                ">
-
+                style="margin:25px 0;font-size:16px;line-height:1.6;">
                 Voulez-vous vraiment supprimer ce produit ?
-
             </p>
 
             <div class="modal-footer">
 
-                <button
-                    id="cancelDelete"
-                    class="btn-secondary"
-                    type="button">
-
+                <button id="cancelDelete" class="btn-secondary" type="button">
                     Annuler
-
                 </button>
 
-                <button
-                    id="confirmDelete"
-                    class="btn-danger"
-                    type="button">
-
+                <button id="confirmDelete" class="btn-danger" type="button">
                     🗑 Supprimer
-
                 </button>
 
             </div>
 
         </div>
-
     </div>
 
 </div>

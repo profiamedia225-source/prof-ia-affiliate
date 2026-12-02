@@ -1,35 +1,49 @@
+
 /*
 ====================================================
 PROF IA MEDIA PARTNERS
-Gestion des Produits
+Gestion des Produits avec images
 ====================================================
 */
 
 let products = [];
+let productToDelete = null;
+
+const PRODUCT_IMAGE_MAX_SIZE = 5 * 1024 * 1024;
+const PRODUCT_IMAGE_BUCKET = "product-images";
+
+const modal = document.getElementById("productModal");
+const productForm = document.getElementById("productForm");
+
+const imageInput = document.getElementById("productImage");
+const imagePreview = document.getElementById("productImagePreview");
+const imagePreviewMessage = document.getElementById("imagePreviewMessage");
+
+let selectedImageFile = null;
+let temporaryPreviewUrl = null;
+
+/* ====================================================
+   INITIALISATION
+==================================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
-
     try {
-
         await initPage();
-
-    }catch (error) {
-
-    console.error(error);
-
-    showToast(
-        "Impossible de charger les produits.",
-        "error"
-    );
-
-}
+        initImagePreview();
+    } catch (error) {
+        console.error(error);
+        showToast("Impossible de charger les produits.", "error");
+    }
 });
 
 async function initPage() {
-
     await loadProducts();
-
 }
+
+/* ====================================================
+   CHARGEMENT DES PRODUITS
+==================================================== */
+
 async function loadProducts() {
 
     const {
@@ -37,240 +51,243 @@ async function loadProducts() {
     } = await sb.auth.getSession();
 
     if (!session) {
-
         window.location.href = "login.html";
-
         return;
-
     }
 
-    const { data, error } =
-        await sb.functions.invoke(
-            "admin-products",
-            {
-                body: {}
-            }
-        );
+    const { data, error } = await sb.functions.invoke(
+        "admin-products",
+        { body: {} }
+    );
 
     if (error) throw error;
 
     products = data.products || [];
 
     renderStats(data.stats);
-
-    renderProducts(products);
-
+    applyFilters();
 }
+
 function renderStats(stats) {
 
     document.getElementById("totalProducts").textContent =
-        stats.total;
+        stats.total ?? 0;
 
     document.getElementById("activeProducts").textContent =
-        stats.active;
+        stats.active ?? 0;
 
     document.getElementById("inactiveProducts").textContent =
-        stats.inactive;
+        stats.inactive ?? 0;
 
     document.getElementById("totalValue").textContent =
-        Number(stats.totalValue)
-            .toLocaleString("fr-FR") + " FCFA";
-
+        Number(stats.totalValue || 0).toLocaleString("fr-FR") + " FCFA";
 }
+
+/* ====================================================
+   AFFICHAGE DU TABLEAU
+==================================================== */
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
 function renderProducts(list) {
 
-    const tbody =
-        document.getElementById(
-            "productsTableBody"
-        );
+    const tbody = document.getElementById("productsTableBody");
 
     tbody.innerHTML = "";
 
     if (!list.length) {
-
         tbody.innerHTML = `
-
-        <tr>
-
-            <td colspan="7"
-                style="
-                text-align:center;
-                padding:40px;">
-
-                Aucun produit disponible.
-
-            </td>
-
-        </tr>
-
+            <tr>
+                <td colspan="7" style="text-align:center;padding:40px;">
+                    Aucun produit disponible.
+                </td>
+            </tr>
         `;
-
         return;
-
     }
 
     list.forEach(product => {
 
-        tbody.innerHTML += `
+        const row = document.createElement("tr");
 
-        <tr>
+        row.innerHTML = `
+            <td>${escapeHtml(product.product_name)}</td>
+
+            <td>${Number(product.price || 0).toLocaleString("fr-FR")}</td>
+
+            <td>${escapeHtml(product.commission_rate ?? "-")} %</td>
+
+            <td>${escapeHtml(product.currency || "XOF")}</td>
+
+            <td>${product.status ? "🟢 Actif" : "🔴 Inactif"}</td>
 
             <td>
-
-                ${product.product_name}
-
+                ${product.created_at
+                    ? new Date(product.created_at).toLocaleDateString("fr-FR")
+                    : "-"}
             </td>
 
             <td>
+                <div class="action-buttons">
 
-                ${Number(product.price)
-                    .toLocaleString("fr-FR")}
+                    <button
+                        class="btn-primary btn-edit-product"
+                        data-id="${escapeHtml(product.id)}">
+                        Modifier
+                    </button>
 
+                    <button
+                        class="btn-danger btn-delete-product"
+                        data-id="${escapeHtml(product.id)}"
+                        data-name="${escapeHtml(product.product_name)}">
+                        Supprimer
+                    </button>
+
+                </div>
             </td>
-
-            <td>
-
-                ${product.commission_rate ?? "-"}
-
-                %
-
-            </td>
-
-            <td>
-
-                ${product.currency}
-
-            </td>
-
-            <td>
-
-                ${product.status
-
-                    ? "🟢 Actif"
-
-                    : "🔴 Inactif"
-
-                }
-
-            </td>
-
-            <td>
-
-                ${new Date(
-                    product.created_at
-                ).toLocaleDateString("fr-FR")}
-
-            </td>
-
-          <td>
-
-    <div class="action-buttons">
-
-        <button
-            class="btn-primary btn-edit-product"
-            data-id="${product.id}">
-
-            Modifier
-
-        </button>
-
-        <button
-            class="btn-danger btn-delete-product"
-            data-id="${product.id}"
-            data-name="${product.product_name}">
-
-            Supprimer
-
-        </button>
-
-    </div>
-
-</td>
-
-        </tr>
-
         `;
 
+        tbody.appendChild(row);
     });
-
 }
-/*
-====================================================
-GESTION DE LA MODALE
-====================================================
-*/
 
-const modal = document.getElementById("productModal");
+/* ====================================================
+   APERÇU DE L'IMAGE
+==================================================== */
+
+function initImagePreview() {
+
+    imageInput.addEventListener("change", () => {
+
+        const file = imageInput.files[0];
+
+        selectedImageFile = null;
+
+        if (temporaryPreviewUrl) {
+            URL.revokeObjectURL(temporaryPreviewUrl);
+            temporaryPreviewUrl = null;
+        }
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            imageInput.value = "";
+            showToast("Format non autorisé. Choisissez JPG, PNG ou WEBP.", "error");
+            return;
+        }
+
+        if (file.size > PRODUCT_IMAGE_MAX_SIZE) {
+            imageInput.value = "";
+            showToast("L'image ne doit pas dépasser 5 Mo.", "error");
+            return;
+        }
+
+        selectedImageFile = file;
+
+        temporaryPreviewUrl = URL.createObjectURL(file);
+
+        imagePreview.src = temporaryPreviewUrl;
+        imagePreview.style.display = "block";
+
+        imagePreviewMessage.textContent =
+            "Nouvelle image sélectionnée : " + file.name;
+    });
+}
+
+function resetImageSelection() {
+
+    selectedImageFile = null;
+    imageInput.value = "";
+
+    if (temporaryPreviewUrl) {
+        URL.revokeObjectURL(temporaryPreviewUrl);
+        temporaryPreviewUrl = null;
+    }
+
+    imagePreview.removeAttribute("src");
+    imagePreview.style.display = "none";
+
+    imagePreviewMessage.textContent =
+        "Sélectionnez une image JPG, PNG ou WEBP. Taille maximale : 5 Mo.";
+}
+
+function showExistingImage(url) {
+
+    resetImageSelection();
+
+    if (!url) return;
+
+    imagePreview.src = url;
+    imagePreview.style.display = "block";
+
+    imagePreviewMessage.textContent =
+        "Image actuelle du produit. Choisissez une nouvelle image pour la remplacer.";
+}
+
+/* ====================================================
+   MODALE DE CRÉATION
+==================================================== */
 
 const btnNewProduct = document.getElementById("btnNewProduct");
-
 const closeBtn = document.getElementById("closeProductModal");
-
 const cancelBtn = document.getElementById("cancelProduct");
-
 
 btnNewProduct.addEventListener("click", () => {
 
-    document.getElementById("modalTitle").textContent =
-    "Nouveau produit";
+    document.getElementById("modalTitle").textContent = "Nouveau produit";
 
-    document.getElementById("productForm").reset();
+    productForm.reset();
 
     document.getElementById("productId").value = "";
+    document.getElementById("currentImageUrl").value = "";
+    document.getElementById("productStatus").checked = true;
+
+    resetImageSelection();
 
     modal.style.display = "flex";
-
 });
 
+closeBtn.addEventListener("click", closeProductModal);
+cancelBtn.addEventListener("click", closeProductModal);
 
-if (closeBtn) {
-
-    closeBtn.addEventListener("click", () => {
-
-        modal.style.display = "none";
-
-    });
-
+function closeProductModal() {
+    modal.style.display = "none";
 }
 
-if (cancelBtn) {
-
-    cancelBtn.addEventListener("click", () => {
-
-        modal.style.display = "none";
-
-    });
-
-}
-
-
-modal.addEventListener("click", (e) => {
-
-    if (e.target === modal) {
-
-        modal.style.display = "none";
-
+modal.addEventListener("click", event => {
+    if (event.target === modal) {
+        closeProductModal();
     }
-
 });
-/*
-====================================================
-SAUVEGARDE PRODUIT
-====================================================
-*/
-const productForm = document.getElementById("productForm");
 
-productForm.addEventListener("submit", async (e) => {
+/* ====================================================
+   SAUVEGARDE PRODUIT ET IMAGE
+==================================================== */
 
-    e.preventDefault();
+productForm.addEventListener("submit", async event => {
 
-const saveButton =
-    document.getElementById("saveProduct");
+    event.preventDefault();
 
-saveButton.disabled = true;
+    const saveButton = document.getElementById("saveProduct");
 
-saveButton.textContent =
-    "⏳ Enregistrement...";
+    saveButton.disabled = true;
+    saveButton.textContent = "⏳ Enregistrement...";
 
     try {
 
@@ -299,69 +316,105 @@ saveButton.textContent =
             ),
 
             systeme_course_url:
-    document.getElementById("courseUrl").value.trim(),
+                document.getElementById("courseUrl").value.trim(),
 
             status:
-                document.getElementById("productStatus").checked
+                document.getElementById("productStatus").checked,
 
+            image_url:
+                document.getElementById("currentImageUrl").value || null,
+
+            image_file: null
         };
 
-        const { data, error } =
-            await sb.functions.invoke(
-                "admin-save-product",
-                {
-                    body
-                }
-            );
+        // Conversion de l'image en Base64 pour la transmettre
+        // à la fonction Supabase Edge Function.
+        if (selectedImageFile) {
+
+            const base64 = await fileToBase64(selectedImageFile);
+
+            body.image_file = {
+                name: selectedImageFile.name,
+                type: selectedImageFile.type,
+                data: base64
+            };
+        }
+
+        const { data, error } = await sb.functions.invoke(
+            "admin-save-product",
+            { body }
+        );
 
         if (error) throw error;
 
-        modal.style.display = "none";
+        if (!data || !data.success) {
+            throw new Error(data?.error || "Enregistrement impossible.");
+        }
+
+        closeProductModal();
 
         productForm.reset();
 
         document.getElementById("productStatus").checked = true;
+        document.getElementById("currentImageUrl").value = "";
+
+        resetImageSelection();
 
         await loadProducts();
 
-saveButton.disabled = false;
+        showToast("Produit enregistré avec succès.", "success");
 
-saveButton.textContent =
-    "💾 Enregistrer";
+    } catch (error) {
+
+        console.error("ERREUR ENREGISTREMENT PRODUIT :", error);
 
         showToast(
-    "Produit enregistré avec succès.",
-    "success"
-);
+            error.message || "Erreur lors de l'enregistrement.",
+            "error"
+        );
 
+    } finally {
+
+        saveButton.disabled = false;
+        saveButton.textContent = "💾 Enregistrer";
     }
+});
 
-   catch (err) {
+function fileToBase64(file) {
 
-    console.error("ERREUR COMPLETE :", err);
+    return new Promise((resolve, reject) => {
 
-saveButton.disabled = false;
+        const reader = new FileReader();
 
-saveButton.textContent =
-    "💾 Enregistrer";
+        reader.onload = () => {
 
-    showToast(
-    err.message || "Erreur lors de l'enregistrement.",
-    "error"
-);
+            const result = String(reader.result);
 
+            const base64 = result.split(",")[1];
+
+            if (!base64) {
+                reject(new Error("Impossible de lire l'image."));
+                return;
+            }
+
+            resolve(base64);
+        };
+
+        reader.onerror = () => {
+            reject(new Error("Erreur pendant la lecture de l'image."));
+        };
+
+        reader.readAsDataURL(file);
+    });
 }
 
-});
-/*
-====================================================
-OUVRIR UN PRODUIT EN MODIFICATION
-====================================================
-*/
+/* ====================================================
+   MODIFICATION PRODUIT
+==================================================== */
 
 function editProduct(productId) {
 
-    const product = products.find(p => p.id == productId);
+    const product = products.find(p => String(p.id) === String(productId));
 
     if (!product) return;
 
@@ -381,13 +434,13 @@ function editProduct(productId) {
         product.description || "";
 
     document.getElementById("productPrice").value =
-        product.price || "";
+        product.price ?? "";
 
     document.getElementById("currency").value =
         product.currency || "XOF";
 
     document.getElementById("commissionRate").value =
-        product.commission_rate || "";
+        product.commission_rate ?? "";
 
     document.getElementById("courseUrl").value =
         product.systeme_course_url || "";
@@ -395,221 +448,137 @@ function editProduct(productId) {
     document.getElementById("productStatus").checked =
         !!product.status;
 
+    document.getElementById("currentImageUrl").value =
+        product.image_url || "";
+
+    showExistingImage(product.image_url);
+
     modal.style.display = "flex";
-
 }
-/*
-====================================================
-CLIC SUR MODIFIER
-====================================================
-*/
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", event => {
 
-    const btn = e.target.closest(".btn-edit-product");
+    const button = event.target.closest(".btn-edit-product");
 
-    if (!btn) return;
+    if (!button) return;
 
-    editProduct(btn.dataset.id);
-
+    editProduct(button.dataset.id);
 });
-/*
-====================================================
-SUPPRESSION D'UN PRODUIT
-====================================================
-*/
 
-let productToDelete = null;
+/* ====================================================
+   SUPPRESSION PRODUIT
+==================================================== */
 
-document.addEventListener("click", (e) => {
+const deleteModal = document.getElementById("deleteProductModal");
 
-    const btn = e.target.closest(".btn-delete-product");
+document.addEventListener("click", event => {
 
-    if (!btn) return;
+    const button = event.target.closest(".btn-delete-product");
 
-    productToDelete = btn.dataset.id;
+    if (!button) return;
+
+    productToDelete = button.dataset.id;
 
     document.getElementById("deleteProductMessage").textContent =
-        `Voulez-vous vraiment supprimer le produit "${btn.dataset.name}" ?`;
+        `Voulez-vous vraiment supprimer le produit "${button.dataset.name}" ?`;
 
-    document.getElementById("deleteProductModal").style.display = "flex";
-
+    deleteModal.style.display = "flex";
 });
-/*
-====================================================
-FERMETURE MODALE SUPPRESSION
-====================================================
-*/
 
-const deleteModal =
-    document.getElementById("deleteProductModal");
-
-document
-.getElementById("closeDeleteModal")
-.addEventListener("click", () => {
-
+document.getElementById("closeDeleteModal").addEventListener("click", () => {
     deleteModal.style.display = "none";
-
 });
 
-document
-.getElementById("cancelDelete")
-.addEventListener("click", () => {
-
+document.getElementById("cancelDelete").addEventListener("click", () => {
     deleteModal.style.display = "none";
-
 });
 
-deleteModal.addEventListener("click", (e) => {
-
-    if (e.target === deleteModal) {
-
+deleteModal.addEventListener("click", event => {
+    if (event.target === deleteModal) {
         deleteModal.style.display = "none";
-
     }
-
 });
-/*
-====================================================
-SUPPRESSION DEFINITIVE
-====================================================
-*/
 
-document
-.getElementById("confirmDelete")
-.addEventListener("click", async () => {
+/* ====================================================
+   SUPPRESSION DÉFINITIVE
+==================================================== */
+
+document.getElementById("confirmDelete").addEventListener("click", async () => {
 
     if (!productToDelete) return;
 
-const confirmDeleteButton =
-    document.getElementById("confirmDelete");
+    const button = document.getElementById("confirmDelete");
 
-confirmDeleteButton.disabled = true;
-
-confirmDeleteButton.textContent =
-    "⏳ Suppression...";
+    button.disabled = true;
+    button.textContent = "⏳ Suppression...";
 
     try {
 
-        const { error } =
-            await sb.functions.invoke(
-                "admin-delete-product",
-                {
-                    body: {
-                        id: productToDelete
-                    }
+        const { error } = await sb.functions.invoke(
+            "admin-delete-product",
+            {
+                body: {
+                    id: productToDelete
                 }
-            );
+            }
+        );
 
         if (error) throw error;
 
-        document
-            .getElementById("deleteProductModal")
-            .style.display = "none";
-
+        deleteModal.style.display = "none";
         productToDelete = null;
 
         await loadProducts();
 
-confirmDeleteButton.disabled = false;
+        showToast("Produit supprimé avec succès.", "success");
 
-confirmDeleteButton.textContent =
-    "🗑 Supprimer";
+    } catch (error) {
+
+        console.error(error);
 
         showToast(
-    "Produit supprimé avec succès.",
-    "success"
-);
+            error.message || "Erreur lors de la suppression.",
+            "error"
+        );
 
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "🗑 Supprimer";
     }
-
-   catch (err) {
-
-    console.error(err);
-
-confirmDeleteButton.disabled = false;
-
-confirmDeleteButton.textContent =
-    "🗑 Supprimer";
-
-    showToast(
-        err.message || "Erreur lors de la suppression.",
-        "error"
-    );
-
-}
-
 });
-/*
-====================================================
-RECHERCHE PRODUITS
-====================================================
-*/
 
-const searchInput =
-    document.getElementById("searchProduct");
+/* ====================================================
+   RECHERCHE ET FILTRES
+==================================================== */
+
+const searchInput = document.getElementById("searchProduct");
+const statusFilter = document.getElementById("statusFilter");
 
 searchInput.addEventListener("input", applyFilters);
-document
-.getElementById("statusFilter")
-.addEventListener(
-    "change",
-    applyFilters
-);
-/*
-====================================================
-APPLICATION DES FILTRES
-====================================================
-*/
+statusFilter.addEventListener("change", applyFilters);
 
 function applyFilters() {
 
-    const keyword = document
-        .getElementById("searchProduct")
-        .value
-        .trim()
-        .toLowerCase();
-
-    const status = document
-        .getElementById("statusFilter")
-        .value;
+    const keyword = searchInput.value.trim().toLowerCase();
+    const status = statusFilter.value;
 
     const filtered = products.filter(product => {
 
         const matchSearch =
-
-            product.product_name
-                ?.toLowerCase()
-                .includes(keyword)
-
-            ||
-
-            product.product_code
-                ?.toLowerCase()
-                .includes(keyword)
-
-            ||
-
-            product.description
-                ?.toLowerCase()
-                .includes(keyword);
+            (product.product_name || "").toLowerCase().includes(keyword) ||
+            (product.product_code || "").toLowerCase().includes(keyword) ||
+            (product.description || "").toLowerCase().includes(keyword);
 
         let matchStatus = true;
 
         if (status === "true") {
-
             matchStatus = product.status === true;
-
-        }
-
-        else if (status === "false") {
-
+        } else if (status === "false") {
             matchStatus = product.status === false;
-
         }
 
         return matchSearch && matchStatus;
-
     });
 
     renderProducts(filtered);

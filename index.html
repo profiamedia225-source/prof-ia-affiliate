@@ -1002,84 +1002,83 @@ if (typeof registerClick === "function") {
     }
 
     // Création d'une carte produit.
-    function createProductCard(product, index) {
+   
+function createProductCard(product, index) {
 
-        const code = String(product.product_code || "");
+    const code = String(product.product_code || "");
 
-        const name = escapeHtml(
-            product.product_name || "Formation"
-        );
+    const name = escapeHtml(
+        product.product_name || "Formation"
+    );
 
-        const description = escapeHtml(
-            product.description ||
-            "Découvrez cette formation professionnelle."
-        );
+    const description = escapeHtml(
+        product.description ||
+        "Découvrez cette formation professionnelle."
+    );
 
-        const image = imageByProductCode[code];
+    const predefinedImages = {
+        formation_complete: "images/formation-creation-ia.jpg",
+        PIMF02: "images/formation-montage-video.jpg",
+        PIMF03: "images/formation-developpement-ia.jpg"
+    };
 
-        // Conservation du parcours d'inscription existant.
-        const productUrl =
-            "register.html?product=" + encodeURIComponent(code);
+    // L'image personnalisée du produit est prioritaire.
+    const image = product.image_url || predefinedImages[code] || "";
 
-        let imageHtml;
-
-        if (image) {
-
-            imageHtml = `
-                <img
-                    src="${image}"
-                    alt="${name}"
-                    loading="lazy"
-                    onerror="
-                        this.style.display='none';
-                        this.parentElement.classList.add('pim-course-image-fallback');
-                        this.parentElement.innerHTML='🎓';
-                    "
-                >
-            `;
-
-        } else {
-
-            imageHtml = `
-                <div class="pim-course-image-fallback">
-                    🎓
-                </div>
-            `;
-
-        }
-
-        return `
-            <article class="pim-course ${index === 0 ? "pim-featured" : ""}">
-
-                <div class="pim-course-image">
-                    ${imageHtml}
-                </div>
-
-                <div class="pim-course-body">
-
-                    <span class="pim-course-label">
-                        Formation PROF IA MEDIA
-                    </span>
-
-                    <h3>${name}</h3>
-
-                    <p>${description}</p>
-
-                    <p class="pim-course-price">
-                        <strong>
-                            ${formatPrice(product.price, product.currency)}
-                        </strong>
-                    </p>
-
-                    <a class="pim-btn" href="${productUrl}">
-                        Découvrir la formation
-                    </a>
-
-                </div>
-
-            </article>
+    const imageHtml = image
+        ? `
+            <img
+                src="${escapeHtml(image)}"
+                alt="${name}"
+                loading="lazy"
+                onerror="
+                    this.style.display='none';
+                    this.parentElement.classList.add('pim-course-image-fallback');
+                    this.parentElement.innerHTML='🎓';
+                "
+            >
+        `
+        : `
+            <div class="pim-course-image-fallback">
+                🎓
+            </div>
         `;
-    }
+
+    const productUrl =
+        "register.html?product=" + encodeURIComponent(code);
+
+    return `
+        <article class="pim-course ${index === 0 ? "pim-featured" : ""}">
+
+            <div class="pim-course-image">
+                ${imageHtml}
+            </div>
+
+            <div class="pim-course-body">
+
+                <span class="pim-course-label">
+                    Formation PROF IA MEDIA
+                </span>
+
+                <h3>${name}</h3>
+
+                <p>${description}</p>
+
+                <p class="pim-course-price">
+                    <strong>
+                        ${formatPrice(product.price, product.currency)}
+                    </strong>
+                </p>
+
+                <a class="pim-btn" href="${productUrl}">
+                    Découvrir la formation
+                </a>
+
+            </div>
+
+        </article>
+    `;
+}
 
     // Récupération de tous les produits actifs.
     async function loadActiveProducts() {
