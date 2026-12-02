@@ -1,983 +1,279 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071426">
-
 <title>PROF IA MEDIA | Nos formations</title>
 <link rel="stylesheet" href="css/style.css">
 
 <style>
 :root {
-    --bg: #071426;
-    --surface: #10233d;
-    --surface2: #0b1b30;
-    --green: #19d879;
-    --text: #ffffff;
-    --muted: #b9c7d8;
-    --border: rgba(185,199,216,.16);
+    --bg:#071426;--surface:#10233d;--surface2:#0b1b30;
+    --green:#19d879;--text:#fff;--muted:#b9c7d8;
+    --border:rgba(185,199,216,.16);
 }
-
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+img{max-width:100%}
+.pim-container{width:min(1160px,92%);margin:auto}
+.pim-navbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 4%;background:rgba(7,20,38,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.pim-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.pim-brand img{width:42px;height:42px;border-radius:10px;object-fit:contain}
+.pim-nav{display:flex;align-items:center;gap:24px}
+.pim-nav a{color:var(--muted);text-decoration:none;font-size:14px;transition:.2s}
+.pim-nav a:hover{color:var(--green)}
+.pim-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border:1px solid transparent;border-radius:10px;background:var(--green);color:#042016;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;transition:.2s}
+.pim-btn:hover{background:#36ee91;transform:translateY(-1px)}
+.pim-section{padding:54px 0}
+.pim-section-title{text-align:center;margin:0 auto 28px}
+.pim-section-title h1,.pim-section-title h2{margin:0 0 9px;font-size:clamp(26px,4vw,38px)}
+.pim-section-title p{margin:0;color:var(--muted);line-height:1.5}
+.pim-eyebrow{display:inline-block;margin-bottom:10px;padding:7px 12px;border-radius:30px;background:rgba(25,216,121,.12);color:var(--green);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.pim-courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.pim-course{min-width:0;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;transition:.2s}
+.pim-course:hover{transform:translateY(-3px);border-color:rgba(25,216,121,.6)}
+.pim-course-image{position:relative;height:145px;overflow:hidden;background:linear-gradient(135deg,#123c3a,#17304c);display:grid;place-items:center}
+.pim-course-image img{width:100%;height:100%;object-fit:cover;display:block}
+.pim-course-image-fallback{width:100%;height:100%;display:grid;place-items:center;color:#fff;font-size:32px;background:linear-gradient(135deg,#123c3a,#17304c)}
+.pim-course-body{display:flex;flex:1;flex-direction:column;padding:14px;gap:5px}
+.pim-course-label{color:var(--green);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.pim-course h3{margin:4px 0;font-size:17px;line-height:1.25}
+.pim-course p{flex:1;margin:0 0 5px;color:var(--muted);font-size:12px;line-height:1.4}
+.pim-course-price{margin:5px 0 10px!important;color:#fff!important}
+.pim-course-price strong{color:var(--green);font-size:15px}
+.pim-course .pim-btn{width:100%;min-height:40px;padding:9px 12px;font-size:12px;margin-top:auto}
+.pim-how{background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pim-steps,.pim-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pim-step,.pim-benefit{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.pim-benefit{padding:0;overflow:hidden;border-radius:17px;transition:.25s}
+.pim-benefit:hover{transform:translateY(-5px);border-color:rgba(25,216,121,.6);box-shadow:0 14px 35px rgba(0,0,0,.25)}
+.pim-step-number{display:inline-grid;place-items:center;width:36px;height:36px;margin-bottom:12px;border-radius:10px;background:rgba(25,216,121,.13);color:var(--green);font-weight:900}
+.pim-step h3,.pim-benefit h3{margin:0 0 7px;font-size:16px}
+.pim-step p,.pim-benefit p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.pim-benefit-icon{display:block;width:100%;height:155px;margin:0;overflow:hidden;background:var(--surface2)}
+.pim-benefit-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
+.pim-benefit h3,.pim-benefit p{margin-left:18px;margin-right:18px}
+.pim-benefit h3{margin-top:16px;margin-bottom:7px}
+.pim-benefit p{margin-top:0;margin-bottom:18px}
+.pim-cta{margin:45px auto;padding:38px 22px;text-align:center;border:1px solid rgba(25,216,121,.35);border-radius:18px;background:linear-gradient(120deg,#103b31,#10233d)}
+.pim-cta h2{margin:0 0 9px;font-size:clamp(24px,4vw,34px)}
+.pim-cta p{margin:0 0 20px;color:var(--muted)}
+.pim-faq{max-width:780px;margin:auto}
+.pim-faq details{margin-bottom:10px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.pim-faq summary{cursor:pointer;font-weight:700;line-height:1.4}
+.pim-faq details p{color:var(--muted);line-height:1.55;font-size:14px}
+.pim-footer{padding:30px 0 18px;background:#050e1b;color:var(--muted)}
+.pim-footer-content{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px}
+.pim-footer h3{margin:0 0 9px;color:var(--text)}
+.pim-footer p{margin:7px 0;font-size:14px}
+.pim-footer a{color:var(--text);text-decoration:none}
+.pim-copyright{margin-top:22px;padding-top:17px;border-top:1px solid var(--border);text-align:center;font-size:12px}
+@media(max-width:850px){
+ .pim-courses{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pim-steps,.pim-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 90px;
+@media(max-width:600px){
+ html{scroll-padding-top:125px}
+ .pim-container{width:92%}
+ .pim-navbar{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 4%}
+ .pim-brand{font-size:13px;gap:7px}
+ .pim-brand img{width:34px;height:34px}
+ .pim-navbar>.pim-btn{min-height:38px;padding:9px 11px;font-size:11px;white-space:nowrap}
+ .pim-nav{grid-column:1/-1;display:flex;justify-content:space-between;width:100%;gap:5px;padding-top:7px;border-top:1px solid var(--border)}
+ .pim-nav a{padding:7px 3px;font-size:11px;text-align:center;white-space:nowrap}
+ .pim-section{padding:35px 0}
+ .pim-section-title{margin-bottom:22px}
+ .pim-section-title h1,.pim-section-title h2{font-size:26px;line-height:1.2}
+ .pim-section-title p{font-size:14px;padding:0 5px}
+ .pim-courses{grid-template-columns:1fr;gap:18px}
+ .pim-course{border-radius:15px}
+ .pim-course-image{height:200px}
+ .pim-course-body{padding:17px}
+ .pim-course h3{font-size:19px}
+ .pim-course p{font-size:14px}
+ .pim-course .pim-btn{min-height:48px;font-size:14px}
+ .pim-steps,.pim-benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pim-step{padding:14px;border-radius:12px}
+ .pim-benefit{padding:0;border-radius:12px}
+ .pim-step h3,.pim-benefit h3{font-size:14px}
+ .pim-step p,.pim-benefit p{font-size:12px}
+ .pim-step-number{width:32px;height:32px;margin-bottom:9px;font-size:13px}
+ .pim-benefit-icon{height:125px}
+ .pim-cta{margin:25px auto;padding:28px 17px;border-radius:15px}
+ .pim-cta h2{font-size:24px}
+ .pim-cta p{font-size:14px;line-height:1.5}
+ .pim-cta .pim-btn{width:100%;font-size:13px}
+ .pim-faq details{padding:14px}
+ .pim-faq summary{font-size:14px}
+ .pim-faq details p{font-size:13px}
+ .pim-footer{padding:25px 0 15px}
+ .pim-footer-content{display:grid;grid-template-columns:1fr;gap:17px;text-align:center}
+ .pim-footer h3{font-size:16px}
+ .pim-footer p{font-size:13px}
+ .pim-copyright{font-size:11px;line-height:1.5}
 }
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-    overflow-x: hidden;
-}
-
-img {
-    max-width: 100%;
-}
-
-.pim-container {
-    width: min(1160px, 92%);
-    margin: auto;
-}
-
-/* NAVIGATION */
-
-.pim-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 13px 4%;
-    background: rgba(7,20,38,.97);
-    border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-}
-
-.pim-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: white;
-    text-decoration: none;
-    font-weight: 800;
-    letter-spacing: .5px;
-    white-space: nowrap;
-}
-
-.pim-brand img {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    object-fit: contain;
-}
-
-.pim-nav {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-
-.pim-nav a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.pim-nav a:hover {
-    color: var(--green);
-}
-
-/* BOUTONS */
-
-.pim-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    padding: 12px 20px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--green);
-    color: #042016;
-    font-weight: 800;
-    text-decoration: none;
-    text-align: center;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.pim-btn:hover {
-    background: #36ee91;
-    transform: translateY(-1px);
-}
-
-/* SECTIONS */
-
-.pim-section {
-    padding: 54px 0;
-}
-
-.pim-section-title {
-    text-align: center;
-    margin: 0 auto 28px;
-}
-
-.pim-section-title h1,
-.pim-section-title h2 {
-    margin: 0 0 9px;
-    font-size: clamp(26px,4vw,38px);
-}
-
-.pim-section-title p {
-    margin: 0;
-    color: var(--muted);
-    line-height: 1.5;
-}
-
-.pim-eyebrow {
-    display: inline-block;
-    margin-bottom: 10px;
-    padding: 7px 12px;
-    border-radius: 30px;
-    background: rgba(25,216,121,.12);
-    color: var(--green);
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .7px;
-}
-
-
-/* CARTES FORMATIONS PLUS COMPACTES */
-
-.pim-courses {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    align-items: stretch;
-}
-
-.pim-course {
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    transition: .2s;
-}
-
-.pim-course:hover {
-    transform: translateY(-3px);
-    border-color: rgba(25,216,121,.6);
-}
-
-.pim-course-image {
-    position: relative;
-    height: 145px;
-    overflow: hidden;
-    background: linear-gradient(135deg,#123c3a,#17304c);
-}
-
-.pim-course-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.pim-course-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 14px;
-    gap: 5px;
-}
-
-.pim-course-label {
-    color: var(--green);
-    font-size: 10px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-
-.pim-course h3 {
-    margin: 4px 0;
-    font-size: 17px;
-    line-height: 1.25;
-}
-
-.pim-course p {
-    flex: 1;
-    margin: 0 0 5px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.4;
-}
-
-.pim-course-price {
-    margin: 5px 0 10px !important;
-    color: white !important;
-}
-
-.pim-course-price strong {
-    color: var(--green);
-    font-size: 15px;
-}
-
-.pim-course .pim-btn {
-    width: 100%;
-    min-height: 40px;
-    padding: 9px 12px;
-    font-size: 12px;
-    margin-top: auto;
-}
-
-/* TABLETTES */
-
-@media(max-width:850px) {
-    .pim-courses {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-/* MOBILES */
-
-@media(max-width:600px) {
-    .pim-courses {
-        grid-template-columns: 1fr;
-        gap: 14px;
-    }
-
-    .pim-course-image {
-        height: 165px;
-    }
-
-    .pim-course-body {
-        padding: 13px;
-    }
-
-    .pim-course h3 {
-        font-size: 17px;
-    }
-
-    .pim-course p {
-        font-size: 13px;
-    }
-}
-
-
-/* COMMENT ÇA MARCHE */
-
-.pim-how {
-    background: var(--surface2);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-}
-
-.pim-steps,
-.pim-benefits {
-    display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    gap: 14px;
-}
-
-.pim-step,
-.pim-benefit {
-    padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-}
-
-/* CARTES DE L'ESPACE AFFILIÉ */
-
-.pim-benefit {
-    padding: 0;
-    overflow: hidden;
-    border-radius: 17px;
-    transition: .25s;
-}
-
-.pim-benefit:hover {
-    transform: translateY(-5px);
-    border-color: rgba(25,216,121,.6);
-    box-shadow: 0 14px 35px rgba(0,0,0,.25);
-}
-
-.pim-step-number {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    margin-bottom: 12px;
-    border-radius: 10px;
-    background: rgba(25,216,121,.13);
-    color: var(--green);
-    font-weight: 900;
-}
-
-.pim-step h3,
-.pim-benefit h3 {
-    margin: 0 0 7px;
-    font-size: 16px;
-}
-
-.pim-step p,
-.pim-benefit p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-/* IMAGES PERSONNELLES DES CARTES AFFILIÉ */
-
-.pim-benefit-icon {
-    display: block;
-    width: 100%;
-    height: 155px;
-    margin: 0;
-    overflow: hidden;
-    background: var(--surface2);
-}
-
-.pim-benefit-icon img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0;
-}
-
-.pim-benefit h3,
-.pim-benefit p {
-    margin-left: 18px;
-    margin-right: 18px;
-}
-
-.pim-benefit h3 {
-    margin-top: 16px;
-    margin-bottom: 7px;
-}
-
-.pim-benefit p {
-    margin-top: 0;
-    margin-bottom: 18px;
-}
-
-/* APPEL À L'ACTION */
-
-.pim-cta {
-    margin: 45px auto;
-    padding: 38px 22px;
-    text-align: center;
-    border: 1px solid rgba(25,216,121,.35);
-    border-radius: 18px;
-    background: linear-gradient(120deg,#103b31,#10233d);
-}
-
-.pim-cta h2 {
-    margin: 0 0 9px;
-    font-size: clamp(24px,4vw,34px);
-}
-
-.pim-cta p {
-    margin: 0 0 20px;
-    color: var(--muted);
-}
-
-/* FAQ */
-
-.pim-faq {
-    max-width: 780px;
-    margin: auto;
-}
-
-.pim-faq details {
-    margin-bottom: 10px;
-    padding: 16px 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-}
-
-.pim-faq summary {
-    cursor: pointer;
-    font-weight: 700;
-    line-height: 1.4;
-}
-
-.pim-faq details p {
-    color: var(--muted);
-    line-height: 1.55;
-    font-size: 14px;
-}
-
-/* PIED DE PAGE */
-
-.pim-footer {
-    padding: 30px 0 18px;
-    background: #050e1b;
-    color: var(--muted);
-}
-
-.pim-footer-content {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 24px;
-}
-
-.pim-footer h3 {
-    margin: 0 0 9px;
-    color: var(--text);
-}
-
-.pim-footer p {
-    margin: 7px 0;
-    font-size: 14px;
-}
-
-.pim-footer a {
-    color: var(--text);
-    text-decoration: none;
-}
-
-.pim-copyright {
-    margin-top: 22px;
-    padding-top: 17px;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    font-size: 12px;
-}
-
-/* TABLETTES */
-
-@media(max-width:850px) {
-    .pim-courses {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
-
-    .pim-steps,
-    .pim-benefits {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
-}
-
-/* TÉLÉPHONES */
-
-@media(max-width:600px) {
-
-    html {
-        scroll-padding-top: 125px;
-    }
-
-    .pim-container {
-        width: 92%;
-    }
-
-    /* Navigation mobile */
-
-    .pim-navbar {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-        padding: 10px 4%;
-    }
-
-    .pim-brand {
-        font-size: 13px;
-        gap: 7px;
-    }
-
-    .pim-brand img {
-        width: 34px;
-        height: 34px;
-    }
-
-    .pim-navbar > .pim-btn {
-        min-height: 38px;
-        padding: 9px 11px;
-        font-size: 11px;
-        white-space: nowrap;
-    }
-
-    .pim-nav {
-        grid-column: 1 / -1;
-        display: flex;
-        justify-content: space-between;
-        width: 100%;
-        gap: 5px;
-        padding-top: 7px;
-        border-top: 1px solid var(--border);
-    }
-
-    .pim-nav a {
-        padding: 7px 3px;
-        font-size: 11px;
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    /* Sections */
-
-    .pim-section {
-        padding: 35px 0;
-    }
-
-    .pim-section-title {
-        margin-bottom: 22px;
-    }
-
-    .pim-section-title h1,
-    .pim-section-title h2 {
-        font-size: 26px;
-        line-height: 1.2;
-    }
-
-    .pim-section-title p {
-        font-size: 14px;
-        padding: 0 5px;
-    }
-
-    /* Formations */
-
-    .pim-courses {
-        grid-template-columns: 1fr;
-        gap: 18px;
-    }
-
-    .pim-course {
-        border-radius: 15px;
-    }
-
-    .pim-course-image {
-        height: 200px;
-    }
-
-    .pim-course-body {
-        padding: 17px;
-    }
-
-    .pim-course h3 {
-        font-size: 19px;
-    }
-
-    .pim-course p {
-        font-size: 14px;
-    }
-
-    .pim-course .pim-btn {
-        min-height: 48px;
-        font-size: 14px;
-    }
-
-    /* Étapes et avantages */
-
-    .pim-steps,
-    .pim-benefits {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-        gap: 10px;
-    }
-
-    .pim-step {
-        padding: 14px;
-        border-radius: 12px;
-    }
-
-    .pim-benefit {
-        padding: 0;
-        border-radius: 12px;
-    }
-
-    .pim-step h3,
-    .pim-benefit h3 {
-        font-size: 14px;
-    }
-
-    .pim-step p,
-    .pim-benefit p {
-        font-size: 12px;
-    }
-
-    .pim-step-number {
-        width: 32px;
-        height: 32px;
-        margin-bottom: 9px;
-        font-size: 13px;
-    }
-
-    .pim-benefit-icon {
-        height: 125px;
-    }
-
-    /* Appel à l'action */
-
-    .pim-cta {
-        margin: 25px auto;
-        padding: 28px 17px;
-        border-radius: 15px;
-    }
-
-    .pim-cta h2 {
-        font-size: 24px;
-    }
-
-    .pim-cta p {
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .pim-cta .pim-btn {
-        width: 100%;
-        font-size: 13px;
-    }
-
-    /* FAQ */
-
-    .pim-faq details {
-        padding: 14px;
-    }
-
-    .pim-faq summary {
-        font-size: 14px;
-    }
-
-    .pim-faq details p {
-        font-size: 13px;
-    }
-
-    /* Pied de page */
-
-    .pim-footer {
-        padding: 25px 0 15px;
-    }
-
-    .pim-footer-content {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 17px;
-        text-align: center;
-    }
-
-    .pim-footer h3 {
-        font-size: 16px;
-    }
-
-    .pim-footer p {
-        font-size: 13px;
-    }
-
-    .pim-copyright {
-        font-size: 11px;
-        line-height: 1.5;
-    }
-}
-
-/* PETITS TÉLÉPHONES */
-
-@media(max-width:360px) {
-    .pim-brand {
-        font-size: 11px;
-    }
-
-    .pim-navbar > .pim-btn {
-        font-size: 10px;
-        padding: 8px;
-    }
-
-    .pim-nav a {
-        font-size: 10px;
-    }
-
-    .pim-course-image {
-        height: 175px;
-    }
-
-    .pim-steps,
-    .pim-benefits {
-        grid-template-columns: 1fr;
-    }
+@media(max-width:360px){
+ .pim-brand{font-size:11px}
+ .pim-navbar>.pim-btn{font-size:10px;padding:8px}
+ .pim-nav a{font-size:10px}
+ .pim-course-image{height:175px}
+ .pim-steps,.pim-benefits{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
-
-<!-- NAVIGATION -->
 <header class="pim-navbar">
-
     <a class="pim-brand" href="#formations" aria-label="PROF IA MEDIA - Accueil">
         <img src="images/logo.png" alt="Logo PROF IA MEDIA">
         <span>PROF IA MEDIA</span>
     </a>
-
     <nav class="pim-nav" aria-label="Navigation principale">
         <a href="#formations">Formations</a>
         <a href="#fonctionnement">Comment ça marche</a>
         <a href="#avantages">Avantages</a>
     </nav>
-
     <a class="pim-btn" href="login.html">Se connecter</a>
-
 </header>
 
 <main>
-
-    <!-- FORMATIONS DYNAMIQUES -->
     <section class="pim-section" id="formations">
-
         <div class="pim-container">
-
             <div class="pim-section-title">
                 <span class="pim-eyebrow">PROF IA MEDIA</span>
                 <h1>Choisissez votre formation</h1>
                 <p>Développez vos compétences et passez à l'action.</p>
             </div>
-
-            <!-- Les formations sont chargées automatiquement depuis Supabase -->
             <div class="pim-courses" id="coursesContainer">
-
-                <p class="pim-courses-loading">
-                    Chargement des formations...
-                </p>
-
+                <p class="pim-courses-loading">Chargement des formations...</p>
             </div>
-
         </div>
     </section>
 
-    <!-- COMMENT ÇA MARCHE -->
     <section class="pim-section pim-how" id="fonctionnement">
-
         <div class="pim-container">
-
             <div class="pim-section-title">
                 <h2>Comment ça marche ?</h2>
                 <p>Cinq étapes simples pour commencer.</p>
             </div>
-
             <div class="pim-steps">
-
                 <article class="pim-step">
                     <span class="pim-step-number">01</span>
                     <h3>Inscrivez-vous</h3>
                     <p>Créez votre compte gratuitement.</p>
                 </article>
-
                 <article class="pim-step">
                     <span class="pim-step-number">02</span>
                     <h3>Choisissez</h3>
                     <p>Sélectionnez une formation à promouvoir.</p>
                 </article>
-
                 <article class="pim-step">
                     <span class="pim-step-number">03</span>
                     <h3>Partagez</h3>
                     <p>Diffusez votre lien personnel.</p>
                 </article>
-
                 <article class="pim-step">
                     <span class="pim-step-number">04</span>
                     <h3>Gagnez</h3>
                     <p>Recevez vos commissions sur les ventes validées.</p>
                 </article>
-
                 <article class="pim-step">
                     <span class="pim-step-number">05</span>
                     <h3>Retirez via Mobile Money</h3>
                     <p>Recevez vos gains selon les conditions de retrait.</p>
                 </article>
-
             </div>
         </div>
     </section>
 
-    <!-- AVANTAGES -->
     <section class="pim-section" id="avantages">
-
         <div class="pim-container">
-
             <div class="pim-section-title">
                 <h2>Votre espace affilié</h2>
                 <p>Tous vos outils au même endroit.</p>
             </div>
-
             <div class="pim-benefits">
-
-                <!-- CARTE COMMISSIONS -->
                 <article class="pim-benefit">
-                    <span class="pim-benefit-icon">
-                        <img src="images/commission.jpg" alt="Illustration des commissions">
-                    </span>
-                    <h3>Commissions</h3>
-                    <p>Gérez vos gains.</p>
+                    <span class="pim-benefit-icon"><img src="images/commission.jpg" alt="Illustration des commissions"></span>
+                    <h3>Commissions</h3><p>Gérez vos gains.</p>
                 </article>
-
-                <!-- CARTE STATISTIQUES -->
                 <article class="pim-benefit">
-                    <span class="pim-benefit-icon">
-                        <img src="images/statistiques.jpg" alt="Illustration des statistiques">
-                    </span>
-                    <h3>Statistiques</h3>
-                    <p>Suivez vos résultats.</p>
+                    <span class="pim-benefit-icon"><img src="images/statistiques.jpg" alt="Illustration des statistiques"></span>
+                    <h3>Statistiques</h3><p>Suivez vos résultats.</p>
                 </article>
-
-                <!-- CARTE LIEN PERSONNEL -->
                 <article class="pim-benefit">
-                    <span class="pim-benefit-icon">
-                        <img src="images/lien.jpg" alt="Illustration du lien personnel">
-                    </span>
-                    <h3>Lien personnel</h3>
-                    <p>Partagez vos offres.</p>
+                    <span class="pim-benefit-icon"><img src="images/lien.jpg" alt="Illustration du lien personnel"></span>
+                    <h3>Lien personnel</h3><p>Partagez vos offres.</p>
                 </article>
-
-                <!-- CARTE RETRAITS -->
                 <article class="pim-benefit">
-                    <span class="pim-benefit-icon">
-                        <img src="images/retrait.jpg" alt="Illustration des retraits">
-                    </span>
-                    <h3>Retraits</h3>
-                    <p>Demandez vos paiements.</p>
+                    <span class="pim-benefit-icon"><img src="images/retrait.jpg" alt="Illustration des retraits"></span>
+                    <h3>Retraits</h3><p>Demandez vos paiements.</p>
                 </article>
-
             </div>
         </div>
     </section>
 
-    <!-- APPEL À L'ACTION -->
     <section class="pim-container">
-
         <div class="pim-cta">
-
             <h2>Prêt à commencer ?</h2>
-
-            <p>
-                Créez votre compte et rejoignez PROF IA MEDIA.
-            </p>
-
-            <a href="register.html" class="pim-btn">
-                Créer mon compte gratuitement
-            </a>
-
+            <p>Créez votre compte et rejoignez PROF IA MEDIA.</p>
+            <a href="register.html" class="pim-btn">Créer mon compte gratuitement</a>
         </div>
-
     </section>
 
-    <!-- FAQ -->
     <section class="pim-section" id="faq">
-
         <div class="pim-container">
-
-            <div class="pim-section-title">
-                <h2>Questions fréquentes</h2>
-            </div>
-
+            <div class="pim-section-title"><h2>Questions fréquentes</h2></div>
             <div class="pim-faq">
-
                 <details>
                     <summary>Comment devenir affilié ?</summary>
-                    <p>
-                        Créez votre compte depuis le bouton d'inscription.
-                    </p>
+                    <p>Créez votre compte depuis le bouton d'inscription.</p>
                 </details>
-
                 <details>
                     <summary>Comment gagner des commissions ?</summary>
-                    <p>
-                        Partagez votre lien personnel. Les ventes éligibles
-                        génèrent des commissions selon le taux du produit.
-                    </p>
+                    <p>Partagez votre lien personnel. Les ventes éligibles génèrent des commissions selon le taux du produit.</p>
                 </details>
-
                 <details>
                     <summary>Où suivre mes résultats ?</summary>
-                    <p>
-                        Consultez votre tableau de bord affilié après connexion.
-                    </p>
+                    <p>Consultez votre tableau de bord affilié après connexion.</p>
                 </details>
-
             </div>
         </div>
     </section>
-
 </main>
 
-<!-- PIED DE PAGE -->
 <footer class="pim-footer" id="contact">
-
     <div class="pim-container">
-
         <div class="pim-footer-content">
-
-            <div>
-                <h3>PROF IA MEDIA</h3>
-                <p>Apprendre, créer et entreprendre avec l'IA.</p>
-            </div>
-
-            <div>
-                <h3>Navigation</h3>
-                <p><a href="#formations">Formations</a></p>
-                <p><a href="#fonctionnement">Comment ça marche</a></p>
-            </div>
-
-            <div>
-                <h3>Contact</h3>
-                <p>
-                    <a href="mailto:profiamedia225@gmail.com">
-                        Nous contacter
-                    </a>
-                </p>
-            </div>
-
+            <div><h3>PROF IA MEDIA</h3><p>Apprendre, créer et entreprendre avec l'IA.</p></div>
+            <div><h3>Navigation</h3><p><a href="#formations">Formations</a></p><p><a href="#fonctionnement">Comment ça marche</a></p></div>
+            <div><h3>Contact</h3><p><a href="mailto:profiamedia225@gmail.com">Nous contacter</a></p></div>
         </div>
-
-        <div class="pim-copyright">
-            © 2026 PROF IA MEDIA — Tous droits réservés.
-        </div>
-
+        <div class="pim-copyright">© 2026 PROF IA MEDIA — Tous droits réservés.</div>
     </div>
 </footer>
 
-<!-- SCRIPTS DU PROJET -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/referral.js"></script>
 <script src="js/partner.js"></script>
 <script src="js/clicks.js"></script>
-
 <script>
 if (typeof registerClick === "function") {
     registerClick();
 }
 </script>
 
-<!-- CHARGEMENT AUTOMATIQUE DES PRODUITS SUPABASE -->
 <script>
 (function () {
-
-    // Images conservées pour les trois formations existantes.
-    // Les nouveaux produits utilisent une illustration générique.
-    const imageByProductCode = {
+    const predefinedImages = {
         formation_complete: "images/formation-creation-ia.jpg",
         PIMF02: "images/formation-montage-video.jpg",
         PIMF03: "images/formation-developpement-ia.jpg"
     };
 
-    // Protection des textes affichés dans le HTML.
     function escapeHtml(value) {
         return String(value ?? "").replace(/[&<>"']/g, function (char) {
             return {
@@ -990,125 +286,71 @@ if (typeof registerClick === "function") {
         });
     }
 
-    // Formatage du prix.
     function formatPrice(price, currency) {
         const amount = Number(price || 0);
-
         const formatted = amount.toLocaleString("fr-FR", {
             maximumFractionDigits: 2
         });
-
         return formatted + " " + escapeHtml(currency || "XOF");
     }
 
-    // Création d'une carte produit.
-   
-function createProductCard(product, index) {
+    function createProductCard(product, index) {
+        const code = String(product.product_code || "");
+        const name = escapeHtml(product.product_name || "Formation");
+        const description = escapeHtml(
+            product.description || "Découvrez cette formation professionnelle."
+        );
 
-    const code = String(product.product_code || "");
+        // L'image personnalisée enregistrée dans Supabase est prioritaire.
+        const image = product.image_url || predefinedImages[code] || "";
 
-    const name = escapeHtml(
-        product.product_name || "Formation"
-    );
+        const imageHtml = image
+            ? `
+                <img
+                    src="${escapeHtml(image)}"
+                    alt="${name}"
+                    loading="lazy"
+                    onerror="
+                        this.style.display='none';
+                        this.parentElement.classList.add('pim-course-image-fallback');
+                        this.parentElement.innerHTML='🎓';
+                    "
+                >
+            `
+            : `<div class="pim-course-image-fallback">🎓</div>`;
 
-    const description = escapeHtml(
-        product.description ||
-        "Découvrez cette formation professionnelle."
-    );
+        const productUrl = "register.html?product=" + encodeURIComponent(code);
 
-    const predefinedImages = {
-        formation_complete: "images/formation-creation-ia.jpg",
-        PIMF02: "images/formation-montage-video.jpg",
-        PIMF03: "images/formation-developpement-ia.jpg"
-    };
-
-    // L'image personnalisée du produit est prioritaire.
-    const image = product.image_url || predefinedImages[code] || "";
-
-    const imageHtml = image
-        ? `
-            <img
-                src="${escapeHtml(image)}"
-                alt="${name}"
-                loading="lazy"
-                onerror="
-                    this.style.display='none';
-                    this.parentElement.classList.add('pim-course-image-fallback');
-                    this.parentElement.innerHTML='🎓';
-                "
-            >
-        `
-        : `
-            <div class="pim-course-image-fallback">
-                🎓
-            </div>
+        return `
+            <article class="pim-course ${index === 0 ? "pim-featured" : ""}">
+                <div class="pim-course-image">${imageHtml}</div>
+                <div class="pim-course-body">
+                    <span class="pim-course-label">Formation PROF IA MEDIA</span>
+                    <h3>${name}</h3>
+                    <p>${description}</p>
+                    <p class="pim-course-price">
+                        <strong>${formatPrice(product.price, product.currency)}</strong>
+                    </p>
+                    <a class="pim-btn" href="${productUrl}">Découvrir la formation</a>
+                </div>
+            </article>
         `;
+    }
 
-    const productUrl =
-        "register.html?product=" + encodeURIComponent(code);
-
-    return `
-        <article class="pim-course ${index === 0 ? "pim-featured" : ""}">
-
-            <div class="pim-course-image">
-                ${imageHtml}
-            </div>
-
-            <div class="pim-course-body">
-
-                <span class="pim-course-label">
-                    Formation PROF IA MEDIA
-                </span>
-
-                <h3>${name}</h3>
-
-                <p>${description}</p>
-
-                <p class="pim-course-price">
-                    <strong>
-                        ${formatPrice(product.price, product.currency)}
-                    </strong>
-                </p>
-
-                <a class="pim-btn" href="${productUrl}">
-                    Découvrir la formation
-                </a>
-
-            </div>
-
-        </article>
-    `;
-}
-
-    // Récupération de tous les produits actifs.
     async function loadActiveProducts() {
-
-        const container =
-            document.getElementById("coursesContainer");
+        const container = document.getElementById("coursesContainer");
 
         if (!container) {
-            console.error(
-                "Conteneur des formations introuvable."
-            );
+            console.error("Conteneur des formations introuvable.");
             return;
         }
 
         try {
-
-            // Vérifier que Supabase est initialisé.
             if (typeof sb === "undefined" || !sb) {
-
-                throw new Error(
-                    "Le client Supabase (sb) n'est pas initialisé. Vérifiez js/config.js."
-                );
-
+                throw new Error("Le client Supabase (sb) n'est pas initialisé. Vérifiez js/config.js.");
             }
 
-            // Requête Supabase.
-            const {
-                data: products,
-                error
-            } = await sb
+            const { data: products, error } = await sb
                 .from("products")
                 .select(`
                     id,
@@ -1118,67 +360,42 @@ function createProductCard(product, index) {
                     price,
                     currency,
                     commission_rate,
+                    image_url,
                     status
                 `)
                 .eq("status", true)
-                .order("id", {
-                    ascending: true
-                });
+                .order("id", { ascending: true });
 
-            if (error) {
-                throw error;
-            }
+            if (error) throw error;
 
-            // Aucun produit actif.
             if (!products || products.length === 0) {
-
                 container.innerHTML = `
                     <p class="pim-courses-message">
                         Aucune formation n'est actuellement disponible.
                     </p>
                 `;
-
                 return;
             }
 
-            // Afficher toutes les formations actives.
             container.innerHTML = products
-                .map(function (product, index) {
-                    return createProductCard(product, index);
-                })
+                .map((product, index) => createProductCard(product, index))
                 .join("");
 
-            console.log(
-                "Formations chargées depuis Supabase :",
-                products
-            );
+            console.log("Formations chargées depuis Supabase :", products);
 
         } catch (error) {
-
-            console.error(
-                "Erreur de chargement des formations :",
-                error
-            );
-
+            console.error("Erreur de chargement des formations :", error);
             container.innerHTML = `
                 <p class="pim-courses-message">
                     Impossible de charger les formations pour le moment.
                     Veuillez réessayer plus tard.
                 </p>
             `;
-
         }
-
     }
 
-    // Attendre le chargement du document.
-    document.addEventListener(
-        "DOMContentLoaded",
-        loadActiveProducts
-    );
-
+    document.addEventListener("DOMContentLoaded", loadActiveProducts);
 })();
 </script>
-
 </body>
 </html>
