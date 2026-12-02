@@ -1,269 +1,170 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Paramètres</title>
 
-<title>Administration - Paramètres</title>
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/sidebar.css">
-<link rel="stylesheet" href="css/theme.css">
-<link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
 <div class="dashboard">
 
-<div id="sidebar-container"></div>
+    <div id="sidebar-container"></div>
 
-<main class="content">
+    <main class="content">
 
-<section class="profile-section">
+        <section class="profile-section">
 
-<div class="page-header">
+            <div class="page-header">
+                <h1>⚙️ Paramètres généraux</h1>
 
-<h1>⚙️ Paramètres généraux</h1>
+                <p>
+                    Configurez le fonctionnement de PROF IA MEDIA PARTNERS.
+                </p>
+            </div>
 
-<p>
-Configurez le fonctionnement de PROF IA MEDIA PARTNERS.
-</p>
+            <!-- AFFILIATION -->
 
-</div>
+            <div class="settings-card">
 
-<!-- ========================= -->
-<!-- AFFILIATION -->
-<!-- ========================= -->
+                <h2>💰 Affiliation</h2>
 
-<div class="settings-card">
+                <div class="profile-grid">
 
-<h2>💰 Affiliation</h2>
+                    <div>
+                        <label>Retrait minimum (FCFA)</label>
 
-<div class="profile-grid">
+                        <input
+                            type="number"
+                            id="minimum_withdrawal"
+                            class="settings-input">
+                    </div>
 
-<div>
+                    <div>
+                        <label>Programme d'affiliation</label>
 
-<label>Commission (%)</label>
+                        <select
+                            id="affiliate_program_enabled"
+                            class="settings-input">
 
-<input
-type="number"
-id="commission_rate"
-class="settings-input">
+                            <option value="true">Activé</option>
+                            <option value="false">Désactivé</option>
 
-</div>
+                        </select>
+                    </div>
 
-<div>
+                </div>
 
-<label>Retrait minimum (FCFA)</label>
+            </div>
 
-<input
-type="number"
-id="minimum_withdrawal"
-class="settings-input">
+            <!-- ENTREPRISE -->
 
-</div>
+            <div class="settings-card">
 
-<div>
+                <h2>🏢 Entreprise</h2>
 
-<label>Programme d'affiliation</label>
+                <div class="profile-grid">
 
-<select
-id="affiliate_program_enabled"
-class="settings-input">
+                    <div>
+                        <label>Nom</label>
 
-<option value="true">Activé</option>
+                        <input
+                            type="text"
+                            id="company_name"
+                            class="settings-input">
+                    </div>
 
-<option value="false">Désactivé</option>
+                    <div>
+                        <label>Email</label>
 
-</select>
+                        <input
+                            type="email"
+                            id="support_email"
+                            class="settings-input">
+                    </div>
 
-</div>
+                    <div>
+                        <label>Téléphone</label>
 
-</div>
+                        <input
+                            type="text"
+                            id="support_phone"
+                            class="settings-input">
+                    </div>
 
-</div>
+                </div>
 
-<!-- ========================= -->
-<!-- FORMATION -->
-<!-- ========================= -->
+            </div>
 
-<div class="settings-card">
+            <!-- SÉCURITÉ -->
 
-<h2>🎓 Formation</h2>
+            <div class="settings-card">
 
-<div class="profile-grid">
+                <h2>🔒 Sécurité</h2>
 
-<div>
+                <div class="profile-grid">
 
-<label>Nom de la formation</label>
+                    <div>
+                        <label>Mode maintenance</label>
 
-<input
-type="text"
-id="formation_name"
-class="settings-input">
+                        <select
+                            id="maintenance_mode"
+                            class="settings-input">
 
-</div>
+                            <option value="false">Désactivé</option>
+                            <option value="true">Activé</option>
 
-<div>
+                        </select>
+                    </div>
 
-<label>Prix (FCFA)</label>
+                    <div>
+                        <label>Autoriser les inscriptions</label>
 
-<input
-type="number"
-id="formation_price"
-class="settings-input">
+                        <select
+                            id="registration_enabled"
+                            class="settings-input">
 
-</div>
+                            <option value="true">Oui</option>
+                            <option value="false">Non</option>
 
-<div style="grid-column:1 / -1;">
+                        </select>
+                    </div>
 
-<label>Page de vente</label>
+                </div>
 
-<input
-type="text"
-id="sales_page_url"
-class="settings-input">
+            </div>
 
-</div>
+            <!-- ENREGISTREMENT -->
 
-</div>
+            <div style="margin-top:35px;">
 
-</div>
+                <button
+                    id="saveSettings"
+                    class="btn-primary">
 
-<!-- ========================= -->
-<!-- ENTREPRISE -->
-<!-- ========================= -->
+                    💾 Enregistrer les modifications
 
-<div class="settings-card">
+                </button>
 
-<h2>🏢 Entreprise</h2>
+            </div>
 
-<div class="profile-grid">
+        </section>
 
-<div>
-
-<label>Nom</label>
-
-<input
-type="text"
-id="company_name"
-class="settings-input">
-
-</div>
-
-<div>
-
-<label>Email</label>
-
-<input
-type="email"
-id="support_email"
-class="settings-input">
-
-</div>
-
-<div>
-
-<label>Téléphone</label>
-
-<input
-type="text"
-id="support_phone"
-class="settings-input">
-
-</div>
-
-</div>
-
-</div>
-
-<!-- ========================= -->
-<!-- PAIEMENTS -->
-<!-- ========================= -->
-
-<div class="settings-card">
-
-<h2>💳 Paiements</h2>
-
-<label>Méthodes autorisées</label>
-
-<input
-type="text"
-id="payment_methods"
-class="settings-input">
-
-</div>
-
-<!-- ========================= -->
-<!-- SECURITE -->
-<!-- ========================= -->
-
-<div class="settings-card">
-
-<h2>🔒 Sécurité</h2>
-
-<div class="profile-grid">
-
-<div>
-
-<label>Mode maintenance</label>
-
-<select
-id="maintenance_mode"
-class="settings-input">
-
-<option value="false">Désactivé</option>
-
-<option value="true">Activé</option>
-
-</select>
-
-</div>
-
-<div>
-
-<label>Autoriser les inscriptions</label>
-
-<select
-id="registration_enabled"
-class="settings-input">
-
-<option value="true">Oui</option>
-
-<option value="false">Non</option>
-
-</select>
-
-</div>
-
-</div>
-
-</div>
-
-<div style="margin-top:35px;">
-
-<button
-id="saveSettings"
-class="btn-primary">
-
-💾 Enregistrer les modifications
-
-</button>
-
-</div>
-
-</section>
-
-</main>
+    </main>
 
 </div>
 
@@ -277,5 +178,4 @@ class="btn-primary">
 <script src="js/admin-settings.js"></script>
 
 </body>
-
 </html>
