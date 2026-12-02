@@ -1,10 +1,5 @@
 
-/* ==========================================
-   PROF IA MEDIA PARTNERS
-   ADMIN SIDEBAR RESPONSIVE
-========================================== */
-
-(async function initAdminSidebar() {
+document.addEventListener("DOMContentLoaded", async () => {
 
     const container = document.getElementById("sidebar-container");
 
@@ -15,174 +10,81 @@
         const response = await fetch("admin-sidebar.html");
 
         if (!response.ok) {
-            throw new Error("Erreur HTTP : " + response.status);
+            throw new Error("Impossible de charger le menu administrateur.");
         }
 
-        const sidebarHTML = await response.text();
+        container.innerHTML = await response.text();
 
-        container.innerHTML = sidebarHTML;
-
-        const sidebar = document.getElementById("adminSidebar");
-        const toggle = document.getElementById("adminSidebarToggle");
-        const overlay = document.getElementById("adminSidebarOverlay");
-
-        if (!sidebar || !toggle || !overlay) {
-            throw new Error("Éléments du menu administrateur introuvables.");
-        }
-
-        /* ======================================
-           OUVERTURE ET FERMETURE DU MENU
-        ====================================== */
-
-        function openSidebar() {
-            sidebar.classList.add("is-open");
-            toggle.classList.add("is-open");
-            overlay.classList.add("is-visible");
-            document.body.classList.add("sidebar-open");
-
-            toggle.setAttribute("aria-expanded", "true");
-            toggle.setAttribute("aria-label", "Fermer le menu");
-        }
-
-        function closeSidebar() {
-            sidebar.classList.remove("is-open");
-            toggle.classList.remove("is-open");
-            overlay.classList.remove("is-visible");
-            document.body.classList.remove("sidebar-open");
-
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.setAttribute("aria-label", "Ouvrir le menu");
-        }
-
-        toggle.addEventListener("click", () => {
-            if (sidebar.classList.contains("is-open")) {
-                closeSidebar();
-            } else {
-                openSidebar();
-            }
-        });
-
-        overlay.addEventListener("click", closeSidebar);
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                closeSidebar();
-            }
-        });
-
-        /* Fermer le menu après sélection d'une page */
-        sidebar.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => {
-                if (window.innerWidth <= 768) {
-                    closeSidebar();
-                }
-            });
-        });
-
-        /* Réinitialiser l'état si l'écran redevient large */
-        window.addEventListener("resize", () => {
-            if (window.innerWidth > 768) {
-                closeSidebar();
-            }
-        });
-
-        /* ======================================
-           PAGE ACTIVE
-        ====================================== */
-
+        // Page active
         const currentPage = window.location.pathname
             .split("/")
             .pop()
             .replace(".html", "");
 
-        sidebar.querySelectorAll("a[data-page]").forEach(link => {
+        document.querySelectorAll(".sidebar a[data-page]").forEach(link => {
+
             if (link.dataset.page === currentPage) {
                 link.classList.add("active");
             }
+
         });
 
-        /* ======================================
-           DÉCONNEXION
-        ====================================== */
-
+        // Déconnexion
         const logoutBtn = document.getElementById("logoutBtn");
 
         if (logoutBtn) {
 
-            logoutBtn.addEventListener("click", async (event) => {
+            logoutBtn.addEventListener("click", async (e) => {
 
-                event.preventDefault();
+                e.preventDefault();
 
                 if (!confirm("Voulez-vous vraiment vous déconnecter ?")) {
                     return;
                 }
 
-                try {
+                const { error } = await window.sb.auth.signOut();
 
-                    if (!window.sb || !window.sb.auth) {
-                        throw new Error("Service Supabase indisponible.");
-                    }
-
-                    const { error } = await window.sb.auth.signOut();
-
-                    if (error) throw error;
-
-                    window.location.replace("login.html");
-
-                } catch (error) {
-
-                    console.error("Erreur de déconnexion :", error);
-
-                    alert("Impossible de vous déconnecter. Veuillez réessayer.");
-
+                if (error) {
+                    console.error(error);
+                    alert("Erreur lors de la déconnexion.");
+                    return;
                 }
+
+                window.location.replace("login.html");
 
             });
 
         }
 
-        /* ======================================
-           BADGE NOTIFICATIONS
-        ====================================== */
-
-        loadNotificationBadge().catch(error => {
-            console.error("Erreur badge notifications :", error);
-        });
+        await loadNotificationBadge();
 
     } catch (error) {
 
-        console.error("Erreur de chargement du sidebar :", error);
+        console.error("Erreur sidebar administrateur :", error);
 
     }
 
-})();
+});
 
 
-/* ==========================================
-   BADGE DES NOTIFICATIONS
-========================================== */
+// ======================================
+// COMPTEUR DES NOTIFICATIONS ADMIN
+// ======================================
 
 async function loadNotificationBadge() {
 
     const badge = document.getElementById("notificationBadge");
 
-    if (!badge) return;
-
-    if (!window.sb || !window.sb.auth) return;
+    if (!badge || !window.sb) return;
 
     try {
 
         const {
             data: { user },
-            error: userError
+            error: authError
         } = await window.sb.auth.getUser();
 
-        if (userError) throw userError;
-
-        if (!user) {
-            badge.style.display = "none";
-            return;
-        }
+        if (authError || !user) return;
 
         const { count, error } = await window.sb
             .from("notifications")
@@ -193,19 +95,17 @@ async function loadNotificationBadge() {
             .eq("user_id", user.id)
             .eq("is_read", false);
 
-        if (error) throw error;
-
-        if (!count) {
-            badge.style.display = "none";
+        if (error) {
+            console.error("Erreur compteur notifications :", error);
             return;
         }
 
-        badge.textContent = count;
-        badge.style.display = "flex";
+        badge.textContent = count || 0;
+        badge.style.display = count > 0 ? "flex" : "none";
 
     } catch (error) {
 
-        console.error("Impossible de charger les notifications :", error);
+        console.error(error);
 
     }
 

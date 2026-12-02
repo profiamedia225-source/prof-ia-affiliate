@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Statistiques | PROF IA MEDIA PARTNERS</title>
+
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/admin-statistics.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div id="sidebar-container"></div>
+
+    <main class="dashboard">
+
+        <header class="dashboard-header">
+            <h1>Statistiques de la plateforme</h1>
+            <p>Analyse des ventes, commissions, affiliés et produits.</p>
+
+            <button id="refreshStatistics" class="refresh-button">
+                <i class="fas fa-rotate"></i>
+                Actualiser les statistiques
+            </button>
+
+            <p id="statisticsUpdated" class="updated-text"></p>
+        </header>
+
+        <!-- INDICATEURS -->
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+                <i class="fas fa-users"></i>
+                <h3>Utilisateurs</h3>
+                <span id="totalProfiles">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Commandes</h3>
+                <span id="totalOrders">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-money-bill-wave"></i>
+                <h3>Chiffre d'affaires</h3>
+                <span id="totalRevenue">0 FCFA</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-coins"></i>
+                <h3>Commissions</h3>
+                <span id="totalCommissions">0 FCFA</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-hourglass-half"></i>
+                <h3>Retraits en attente</h3>
+                <span id="pendingWithdrawals">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-circle-check"></i>
+                <h3>Retraits validés</h3>
+                <span id="paidWithdrawals">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-circle-xmark"></i>
+                <h3>Retraits refusés</h3>
+                <span id="rejectedWithdrawals">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-computer-mouse"></i>
+                <h3>Clics affiliés</h3>
+                <span id="totalClicks">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-box"></i>
+                <h3>Produits</h3>
+                <span id="totalProducts">0</span>
+            </div>
+
+            <div class="kpi-card">
+                <i class="fas fa-bell"></i>
+                <h3>Notifications non lues</h3>
+                <span id="unreadNotifications">0</span>
+            </div>
+
+        </section>
+
+        <!-- GRAPHIQUES -->
+
+        <section class="charts">
+
+            <div class="chart-card">
+                <h2>Évolution des ventes</h2>
+                <canvas id="salesChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Évolution des commissions</h2>
+                <canvas id="commissionChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- CLASSEMENT AFFILIES -->
+
+        <section class="dashboard-tables">
+
+            <div class="table-card">
+
+                <h2>🏆 Meilleurs affiliés</h2>
+
+                <div class="table-responsive">
+                    <table id="topAffiliatesTable">
+
+                        <thead>
+                            <tr>
+                                <th>Rang</th>
+                                <th>Affilié</th>
+                                <th>Ventes</th>
+                                <th>Commissions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="4">Chargement...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CLASSEMENT PRODUITS -->
+
+        <section class="dashboard-tables">
+
+            <div class="table-card">
+
+                <h2>📦 Meilleurs produits</h2>
+
+                <div class="table-responsive">
+                    <table id="topProductsTable">
+
+                        <thead>
+                            <tr>
+                                <th>Rang</th>
+                                <th>Produit</th>
+                                <th>Ventes</th>
+                                <th>Chiffre d'affaires</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="4">Chargement...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="js/config.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="js/admin-sidebar.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="js/admin-statistics.js"></script>
+
+</body>
+</html>
