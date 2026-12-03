@@ -77,14 +77,71 @@ const method = document.getElementById("method");
 const paymentLabel = document.getElementById("paymentLabel");
 const paymentDetails = document.getElementById("paymentDetails");
 
+async function loadSettings() {
+    try {
+        const {
+            data: { session }
+        } = await sb.auth.getSession();
+
+        if (!session) {
+            throw new Error("Session expirée.");
+        }
+
+        const { data, error } = await sb.functions.invoke(
+            "admin-settings",
+            {
+                headers: {
+                    Authorization: `Bearer ${session.access_token}`
+                }
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!Array.isArray(data)) {
+            throw new Error("Format des paramètres invalide.");
+        }
+
+        const minimumSetting = data.find(
+            setting => setting.setting_key === "minimum_withdrawal"
+        );
+
+        if (!minimumSetting) {
+            throw new Error("Paramètre minimum_withdrawal introuvable.");
+        }
+
+        const minimum = Number(minimumSetting.setting_value);
+
+        if (!Number.isFinite(minimum) || minimum < 0) {
+            throw new Error("Montant minimum invalide.");
+        }
+
+        return {
+            minimum_withdrawal: minimum
+        };
+
+    } catch (error) {
+        console.error("Erreur chargement paramètres :", error);
+        throw error;
+    }
+}
+
 form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
 
-const settings = await loadSettings();
+let settings;
 
-const minimumWithdrawal =
-    Number(settings.minimum_withdrawal ?? 5000);
+try {
+    settings = await loadSettings();
+} catch (error) {
+    alert("Impossible de récupérer le montant minimum configuré. Réessayez.");
+    return;
+}
+
+const minimumWithdrawal = settings.minimum_withdrawal;
 
     const amount = Number(
         document.getElementById("amount").value
