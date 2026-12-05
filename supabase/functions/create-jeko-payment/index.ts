@@ -76,11 +76,11 @@ Deno.serve(async (req: Request) => {
       .toLowerCase();
 
     const allowedMethods = [
-  "wave",
-  "orange",
-  "mtn",
-  "moov",
-];
+      "wave",
+      "orange",
+      "mtn",
+      "moov",
+    ];
 
     if (
       typeof orderId !== "string" ||
@@ -114,23 +114,23 @@ Deno.serve(async (req: Request) => {
     }
 
     if (
-  String(order.currency || "").toUpperCase() !== "XOF"
-) {
-  return json({
-    success: false,
-    message: "Seuls les paiements en XOF sont autorisés.",
-  }, 400);
-}
+      String(order.currency || "").toUpperCase() !== "XOF"
+    ) {
+      return json({
+        success: false,
+        message: "Seuls les paiements en XOF sont autorisés.",
+      }, 400);
+    }
 
     // Référence stable et unique pour cette commande.
     const reference = `PIM-${order.id.replaceAll("-", "")}`;
 
     const baseUrl = "https://prof-ia-affiliate.vercel.app";
 
-    // Le client revient sur son espace après le paiement.
+    // Retour au dashboard avec le code du produit acheté.
     // L'accès réel est attribué uniquement par le webhook signé.
-   const successUrl =
-  `${baseUrl}/dashboard.html?payment=processing&reference=${encodeURIComponent(reference)}&product=${encodeURIComponent(order.product_id)}`;
+    const successUrl =
+      `${baseUrl}/dashboard.html?payment=processing&reference=${encodeURIComponent(reference)}&product=${encodeURIComponent(order.product_id)}`;
 
     const errorUrl =
       `${baseUrl}/payment.html?payment=error&reference=${encodeURIComponent(reference)}`;
