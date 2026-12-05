@@ -1,3 +1,4 @@
+
 /*
 ==========================================
 PROF IA MEDIA PARTNERS
@@ -293,67 +294,91 @@ async function initDashboard() {
         trainingContainer.appendChild(card);
     });
 
-    
-// ==========================================
-// ACCÈS AUX FORMATIONS PROF IA MEDIA
-// ==========================================
+    // ==========================================
+    // RETOUR APRÈS ACHAT : AFFICHER LA FORMATION
+    // ==========================================
 
-document.querySelectorAll(".training-access-btn").forEach(button => {
+    const dashboardParams = new URLSearchParams(window.location.search);
+    const purchasedProductCode = dashboardParams.get("product");
 
-    button.addEventListener("click", () => {
+    if (purchasedProductCode) {
+        const purchasedCard = Array.from(
+            trainingContainer.querySelectorAll(".quick-card")
+        ).find(card => {
+            const button = card.querySelector(".training-access-btn");
+            return button?.dataset.productCode === purchasedProductCode;
+        });
 
-        const productCode = button.dataset.productCode;
-
-        if (!productCode) {
-            alert("Formation non identifiée.");
-            return;
+        if (purchasedCard) {
+            setTimeout(() => {
+                purchasedCard.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }, 300);
         }
+    }
 
-        const product = accessibleProducts.find(
-            item => item.product_code === productCode
-        );
+    // ==========================================
+    // ACCÈS AUX FORMATIONS PROF IA MEDIA
+    // ==========================================
 
-        if (!product) {
-            alert("Vous ne possédez pas cette formation.");
-            return;
-        }
+    document.querySelectorAll(".training-access-btn").forEach(button => {
 
-        // Récupérer le lien enregistré dans le champ Accès
-        const accessUrl = (product.systeme_course_url || "").trim();
+        button.addEventListener("click", () => {
 
-        if (!accessUrl) {
-            alert(
-                "Le lien d'accès à cette formation n'a pas encore été configuré. Contactez l'administration."
-            );
-            return;
-        }
+            const productCode = button.dataset.productCode;
 
-        // Vérifier que le lien est valide
-        let destination;
-
-        try {
-            destination = new URL(accessUrl);
-
-            if (
-                destination.protocol !== "https:" &&
-                destination.protocol !== "http:"
-            ) {
-                throw new Error("Protocole non autorisé.");
+            if (!productCode) {
+                alert("Formation non identifiée.");
+                return;
             }
 
-        } catch (error) {
-            console.error("Lien d'accès invalide :", error);
+            const product = accessibleProducts.find(
+                item => item.product_code === productCode
+            );
 
-            alert("Le lien d'accès à cette formation est invalide.");
-            return;
-        }
+            if (!product) {
+                alert("Vous ne possédez pas cette formation.");
+                return;
+            }
 
-        // Rediriger vers le lien défini dans l'administration
-        window.location.href = destination.href;
+            // Récupérer le lien enregistré dans le champ Accès
+            const accessUrl = (product.systeme_course_url || "").trim();
+
+            if (!accessUrl) {
+                alert(
+                    "Le lien d'accès à cette formation n'a pas encore été configuré. Contactez l'administration."
+                );
+                return;
+            }
+
+            // Vérifier que le lien est valide
+            let destination;
+
+            try {
+                destination = new URL(accessUrl);
+
+                if (
+                    destination.protocol !== "https:" &&
+                    destination.protocol !== "http:"
+                ) {
+                    throw new Error("Protocole non autorisé.");
+                }
+
+            } catch (error) {
+                console.error("Lien d'accès invalide :", error);
+
+                alert("Le lien d'accès à cette formation est invalide.");
+                return;
+            }
+
+            // Rediriger vers le lien défini dans l'administration
+            window.location.href = destination.href;
+
+        });
 
     });
-
-});
 
     // ==========================================
     // CHARGEMENT DU PROFIL

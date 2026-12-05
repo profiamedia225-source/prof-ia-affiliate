@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: order, error: orderError } = await supabase
       .from("orders")
-      .select("id, user_id, order_reference, amount, currency, status, payment_reference")
+      .select("id, user_id, product_id, order_reference, amount, currency, status, payment_reference")
       .eq("id", orderId)
       .eq("user_id", authData.user.id)
       .single();
@@ -129,8 +129,8 @@ Deno.serve(async (req: Request) => {
 
     // Le client revient sur son espace après le paiement.
     // L'accès réel est attribué uniquement par le webhook signé.
-    const successUrl =
-      `${baseUrl}/dashboard.html?payment=processing&reference=${encodeURIComponent(reference)}`;
+   const successUrl =
+  `${baseUrl}/dashboard.html?payment=processing&reference=${encodeURIComponent(reference)}&product=${encodeURIComponent(order.product_id)}`;
 
     const errorUrl =
       `${baseUrl}/payment.html?payment=error&reference=${encodeURIComponent(reference)}`;
