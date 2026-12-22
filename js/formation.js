@@ -736,6 +736,8 @@ function addModuleNavigation(module) {
             <p>
                 Vous avez terminé tous les modules de cette formation.
                 Continuez à mettre vos connaissances en pratique !
+                Rejoignez le Groupe whatsapp maintenant en cliquant sur le lien ci-dessous:
+                https://chat.whatsapp.com/F2xqgYDLqcbAFW3Nx0ondv?s=cl&p=a&iam=2
             </p>
         `;
 
