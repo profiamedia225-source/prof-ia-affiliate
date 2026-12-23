@@ -4,6 +4,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!container) return;
 
     try {
+        if (!window.sb) {
+            throw new Error("Supabase n'est pas initialisé.");
+        }
+
+        // Charger le menu
         const response = await fetch("admin-sidebar.html");
 
         if (!response.ok) {
@@ -19,6 +24,57 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         // ======================================
+        // VÉRIFICATION DU RÔLE
+        // ======================================
+
+        const {
+            data: { user },
+            error: authError
+        } = await window.sb.auth.getUser();
+
+        let userRole = null;
+
+        if (!authError && user) {
+            const { data: profile, error: profileError } = await window.sb
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .single();
+
+            if (!profileError && profile) {
+                userRole = profile.role;
+            }
+        }
+
+        // Masquer les menus réservés au Super Admin
+        function hidePrivilegedMenu(pageName) {
+            const links = sidebar.querySelectorAll("a");
+
+            links.forEach(link => {
+                const href = (link.getAttribute("href") || "").toLowerCase();
+                const dataPage = (link.dataset.page || "").toLowerCase();
+
+                const isTarget =
+                    href.includes(pageName + ".html") ||
+                    dataPage === pageName;
+
+                if (isTarget) {
+                    const menuItem = link.closest("li") || link.parentElement;
+                    if (menuItem) {
+                        menuItem.style.display = "none";
+                    } else {
+                        link.style.display = "none";
+                    }
+                }
+            });
+        }
+
+        if (userRole !== "super_admin") {
+            hidePrivilegedMenu("admin-products");
+            hidePrivilegedMenu("admin-settings");
+        }
+
+        // ======================================
         // CRÉATION DU BOUTON HAMBURGER
         // ======================================
 
@@ -27,6 +83,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         toggle.className = "sidebar-toggle";
         toggle.setAttribute("aria-label", "Ouvrir le menu");
         toggle.setAttribute("aria-expanded", "false");
+
         toggle.innerHTML = `
             <span></span>
             <span></span>
@@ -77,14 +134,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         overlay.addEventListener("click", closeSidebar);
 
-        // Fermer avec la touche Échap
-        document.addEventListener("keydown", (event) => {
+        document.addEventListener("keydown", event => {
             if (event.key === "Escape") {
                 closeSidebar();
             }
         });
 
-        // Fermer le menu après avoir sélectionné une page
         sidebar.querySelectorAll("a").forEach(link => {
             link.addEventListener("click", () => {
                 if (window.innerWidth <= 768) {
@@ -93,7 +148,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         });
 
-        // Réinitialiser le menu lors du passage sur ordinateur
         window.addEventListener("resize", () => {
             if (window.innerWidth > 768) {
                 closeSidebar();
@@ -107,10 +161,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const currentPage = window.location.pathname
             .split("/")
             .pop()
-            .replace(".html", "");
+            .replace(".html", "")
+            .toLowerCase();
 
         sidebar.querySelectorAll("a[data-page]").forEach(link => {
-            if (link.dataset.page === currentPage) {
+            if (link.dataset.page.toLowerCase() === currentPage) {
                 link.classList.add("active");
             }
         });
@@ -122,8 +177,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const logoutBtn = document.getElementById("logoutBtn");
 
         if (logoutBtn) {
-            logoutBtn.addEventListener("click", async (e) => {
-                e.preventDefault();
+            logoutBtn.addEventListener("click", async event => {
+                event.preventDefault();
 
                 if (!confirm("Voulez-vous vraiment vous déconnecter ?")) {
                     return;
