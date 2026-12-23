@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Supabase n'est pas initialisé.");
         }
 
-        // Charger le menu
         const response = await fetch("admin-sidebar.html");
 
         if (!response.ok) {
@@ -23,10 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("La barre latérale est introuvable.");
         }
 
-        // ======================================
-        // VÉRIFICATION DU RÔLE
-        // ======================================
-
+        // Vérification du rôle
         const {
             data: { user },
             error: authError
@@ -35,74 +31,57 @@ document.addEventListener("DOMContentLoaded", async () => {
         let userRole = null;
 
         if (!authError && user) {
-            const { data: profile, error: profileError } = await window.sb
+            const { data: profile, error } = await window.sb
                 .from("profiles")
                 .select("role")
                 .eq("id", user.id)
                 .single();
 
-            if (!profileError && profile) {
+            if (!error && profile) {
                 userRole = profile.role;
             }
         }
 
-        // Masquer les menus réservés au Super Admin
-        function hidePrivilegedMenu(pageName) {
-            const links = sidebar.querySelectorAll("a");
-
-            links.forEach(link => {
+        // Réserver Produits et Paramètres au Super Admin
+        if (userRole !== "super_admin") {
+            sidebar.querySelectorAll("a").forEach(link => {
                 const href = (link.getAttribute("href") || "").toLowerCase();
-                const dataPage = (link.dataset.page || "").toLowerCase();
+                const page = (link.dataset.page || "").toLowerCase();
 
-                const isTarget =
-                    href.includes(pageName + ".html") ||
-                    dataPage === pageName;
-
-                if (isTarget) {
-                    const menuItem = link.closest("li") || link.parentElement;
-                    if (menuItem) {
-                        menuItem.style.display = "none";
-                    } else {
-                        link.style.display = "none";
-                    }
+                if (
+                    href.includes("admin-products.html") ||
+                    href.includes("admin-settings.html") ||
+                    page === "admin-products" ||
+                    page === "admin-settings"
+                ) {
+                    const item = link.closest("li") || link;
+                    item.style.display = "none";
                 }
             });
         }
 
-        if (userRole !== "super_admin") {
-            hidePrivilegedMenu("admin-products");
-            hidePrivilegedMenu("admin-settings");
-        }
+        // Supprimer les anciens éléments éventuels
+        document.querySelector(".sidebar-toggle")?.remove();
+        document.querySelector(".sidebar-overlay")?.remove();
 
-        // ======================================
-        // CRÉATION DU BOUTON HAMBURGER
-        // ======================================
-
+        // Bouton hamburger
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "sidebar-toggle";
         toggle.setAttribute("aria-label", "Ouvrir le menu");
         toggle.setAttribute("aria-expanded", "false");
-
         toggle.innerHTML = `
             <span></span>
             <span></span>
             <span></span>
         `;
 
-        document.body.appendChild(toggle);
-
-        // ======================================
-        // CRÉATION DE L'OVERLAY
-        // ======================================
-
+        // Overlay
         const overlay = document.createElement("div");
         overlay.className = "sidebar-overlay";
-        document.body.appendChild(overlay);
 
-        // ======================================
-        // OUVERTURE ET FERMETURE DU MENU
-        // ======================================
+        document.body.appendChild(overlay);
+        document.body.appendChild(toggle);
 
         function openSidebar() {
             sidebar.classList.add("is-open");
@@ -124,7 +103,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             toggle.setAttribute("aria-label", "Ouvrir le menu");
         }
 
-        toggle.addEventListener("click", () => {
+        // Ouverture / fermeture
+        toggle.addEventListener("click", event => {
+            event.stopPropagation();
+
             if (sidebar.classList.contains("is-open")) {
                 closeSidebar();
             } else {
@@ -154,10 +136,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         });
 
-        // ======================================
-        // PAGE ACTIVE
-        // ======================================
-
+        // Identifier la page active
         const currentPage = window.location.pathname
             .split("/")
             .pop()
@@ -170,10 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         });
 
-        // ======================================
-        // DÉCONNEXION
-        // ======================================
-
+        // Déconnexion
         const logoutBtn = document.getElementById("logoutBtn");
 
         if (logoutBtn) {
@@ -196,21 +172,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             });
         }
 
-        // ======================================
-        // COMPTEUR DES NOTIFICATIONS
-        // ======================================
-
         await loadNotificationBadge();
 
     } catch (error) {
         console.error("Erreur sidebar administrateur :", error);
     }
 });
-
-
-// ======================================
-// COMPTEUR DES NOTIFICATIONS ADMIN
-// ======================================
 
 async function loadNotificationBadge() {
     const badge = document.getElementById("notificationBadge");
@@ -227,10 +194,7 @@ async function loadNotificationBadge() {
 
         const { count, error } = await window.sb
             .from("notifications")
-            .select("*", {
-                count: "exact",
-                head: true
-            })
+            .select("*", { count: "exact", head: true })
             .eq("user_id", user.id)
             .eq("is_read", false);
 
