@@ -364,70 +364,33 @@ function renderLesson(module) {
     if (module.resources && module.resources.length > 0) {
 
         resourcesContent = `
-            <div class="lesson-resources" style="
-                margin-top:20px;
-                padding:18px;
-                border:1px solid #e2e8f0;
-                border-radius:12px;
-                background:#f8fafc;
-            ">
-
-                <h3>📥 Supports pédagogiques</h3>
+            <div class="lesson-resources">
+                <h3>📚 Supports de cours</h3>
 
                 ${module.resources.map((resource, index) => `
-                    <div style="
-                        display:flex;
-                        align-items:center;
-                        justify-content:space-between;
-                        gap:12px;
-                        flex-wrap:wrap;
-                        margin-top:12px;
-                        padding:12px;
-                        background:#ffffff;
-                        border-radius:8px;
-                    ">
 
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <i class="fas fa-file-pdf"
-                               style="color:#dc2626;font-size:24px;"></i>
+                    <div class="resource-item">
 
-                            <span>${escapeCourseText(resource.title)}</span>
-                        </div>
+                        <span>
+                            📄 ${escapeCourseText(resource.title)}
+                        </span>
 
                         <button
                             type="button"
-                            class="resource-download-button"
-                            data-resource-index="${index}"
-                            style="
-                                background:#3157b7;
-                                color:#ffffff;
-                                border:0;
-                                border-radius:8px;
-                                padding:10px 14px;
-                                cursor:pointer;
-                                font-weight:600;
-                            "
-                        >
-                            <i class="fas fa-download"></i>
+                            class="download-resource-button"
+                            data-resource-index="${index}">
                             Télécharger le PDF
                         </button>
 
+                        <small
+                            class="download-status"
+                            aria-live="polite">
+                        </small>
+
                     </div>
+
                 `).join("")}
 
-                <p class="resource-download-status"
-                   aria-live="polite"
-                   style="margin-top:10px;font-size:13px;color:#64748b;">
-                </p>
-
-            </div>
-        `;
-
-    } else {
-
-        resourcesContent = `
-            <div class="lesson-resources">
-                <p>Aucun support PDF n'est disponible pour ce contenu.</p>
             </div>
         `;
 
@@ -435,110 +398,83 @@ function renderLesson(module) {
 
     container.innerHTML = `
 
-        ${module.id === "welcome" ? `
-            <span style="color:#3157b7;font-weight:600;">
-                VIDÉO DE BIENVENUE
-            </span>
-        ` : `
-            <span style="color:#3157b7;font-weight:600;">
-                MODULE ${module.id.match(/\d+/)?.[0]}
-            </span>
-        `}
+        <div class="lesson-content">
 
-        <h2>${escapeCourseText(module.title)}</h2>
+            <h2>${escapeCourseText(module.title)}</h2>
 
-        ${videoContent}
+            ${videoContent}
 
-        ${resourcesContent}
+            ${resourcesContent}
 
-        ${module.id !== "welcome" ? `
-            <button
-                type="button"
-                id="completeModuleButton"
-                class="complete-button"
-                ${completedModules.has(module.id) ? "disabled" : ""}
-            >
-                ${completedModules.has(module.id)
-                    ? "✓ Module terminé"
-                    : "Marquer ce module comme terminé"}
-            </button>
-        ` : ""}
+            <div class="lesson-completion">
+
+                <button
+                    type="button"
+                    id="completeModuleButton"
+                    class="complete-button">
+                    ${completedModules.has(module.id)
+                        ? "✓ Module terminé"
+                        : "Marquer ce module comme terminé"}
+                </button>
+
+            </div>
+
+        </div>
 
     `;
 
-    // Écouteurs des boutons de téléchargement PDF
+    const completeButton =
+        document.getElementById("completeModuleButton");
 
-    if (module.resources && module.resources.length > 0) {
+    if (completedModules.has(module.id)) {
 
-        container
-            .querySelectorAll(".resource-download-button")
-            .forEach(button => {
+        completeButton.disabled = true;
+        completeButton.style.background = "#168b58";
+        completeButton.style.color = "#ffffff";
 
-                button.addEventListener("click", async () => {
+    } else {
 
-                    const resourceIndex =
-                        Number(button.dataset.resourceIndex);
+        completeButton.addEventListener("click", () => {
+            markModuleCompleted(module, completeButton);
+        });
 
-                    const resource = module.resources[resourceIndex];
+    }
 
-                    if (!resource || !resource.path) {
-                        alert("Le chemin du support PDF est introuvable.");
-                        return;
-                    }
+    // Gestion des téléchargements PDF
 
-                    await downloadCoursePdf(resource, button);
+    container
+        .querySelectorAll(".download-resource-button")
+        .forEach(button => {
 
-                });
+            button.addEventListener("click", () => {
+
+                const index = Number(button.dataset.resourceIndex);
+
+                const resource = module.resources[index];
+
+                if (resource) {
+                    downloadResource(resource, button);
+                }
 
             });
 
-    }
+        });
 
-    // Bouton de validation du module
-
-    if (module.id !== "welcome") {
-
-        const completeButton =
-            document.getElementById("completeModuleButton");
-
-        if (completedModules.has(module.id)) {
-
-            completeButton.style.background = "#168b58";
-            completeButton.style.color = "#ffffff";
-
-        } else {
-
-            completeButton.addEventListener("click", () => {
-                markModuleCompleted(module, completeButton);
-            });
-
-        }
-
-    }
-
-    // Afficher la navigation si le module est terminé
-    // ou s'il s'agit de la vidéo de bienvenue
-
-    if (
-        module.id === "welcome" ||
-        completedModules.has(module.id)
-    ) {
-        addModuleNavigation(module);
-    }
+    addModuleNavigation(module);
 
 }
 
 
 // ==========================================
-// TÉLÉCHARGEMENT SÉCURISÉ DES SUPPORTS PDF
+// TÉLÉCHARGEMENT DES SUPPORTS PDF
 // ==========================================
 
-async function downloadCoursePdf(resource, button) {
+async function downloadResource(resource, button) {
 
     const originalContent = button.innerHTML;
 
-    const statusElement = document.querySelector(
-        "#lessonContainer .resource-download-status"
+    const statusElement = button.parentElement.querySelector(
+        ".download-status"
     );
 
     button.disabled = true;
@@ -736,9 +672,33 @@ function addModuleNavigation(module) {
             <p>
                 Vous avez terminé tous les modules de cette formation.
                 Continuez à mettre vos connaissances en pratique !
-                Rejoignez le Groupe whatsapp maintenant en cliquant sur le lien ci-dessous:
-                https://chat.whatsapp.com/F2xqgYDLqcbAFW3Nx0ondv?s=cl&p=a&iam=2
             </p>
+
+            <a
+                href="https://chat.whatsapp.com/F2xqgYDLqcbAFW3Nx0ondv?s=cl&p=a&iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="whatsapp-join-button"
+                style="
+                    display:inline-flex;
+                    align-items:center;
+                    justify-content:center;
+                    gap:10px;
+                    margin-top:18px;
+                    padding:14px 22px;
+                    background:#25D366;
+                    color:#ffffff;
+                    text-decoration:none;
+                    border-radius:10px;
+                    font-weight:700;
+                    font-size:15px;
+                    line-height:1.4;
+                    box-shadow:0 4px 12px rgba(37,211,102,0.25);
+                "
+            >
+                <i class="fab fa-whatsapp" aria-hidden="true" style="font-size:22px;"></i>
+                REJOINDRE LE GROUPE WHATSAPP
+            </a>
         `;
 
     }
